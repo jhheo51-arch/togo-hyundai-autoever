@@ -1,0 +1,11 @@
+scenario,market,dealer,target_date,dealer_as_of_utc,crm_as_of_utc,dealer_extract
+missing_cancel,JP,J01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete
+same_count,JP,J01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete
+partial,JP,J01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,partial
+late_duplicate,JP,J01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete
+release_ok,JP,J01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete
+release_ok,ID,I01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete
+release_regression,JP,J01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete
+release_regression,ID,I01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete
+both_wrong,JP,J01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete
+both_wrong,ID,I01,2026-12-08,2026-12-07T08:00:00Z,2026-12-07T08:00:00Z,complete

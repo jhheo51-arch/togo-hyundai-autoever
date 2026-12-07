@@ -1,0 +1,10 @@
+scenario,market,dealer,customer_id,reservation_id,scheduled_local
+missing_cancel,JP,J01,A,R2,2026-12-08T14:00:00+09:00
+same_count,JP,J01,A,R2,2026-12-08T14:00:00+09:00
+late_duplicate,JP,J01,A,R2,2026-12-08T14:00:00+09:00
+release_ok,JP,J01,A,R2,2026-12-08T14:00:00+09:00
+release_ok,ID,I01,B,R3,2026-12-08T10:00:00+07:00
+release_regression,JP,J01,A,R2,2026-12-08T14:00:00+09:00
+release_regression,ID,I01,B,R3,2026-12-08T10:00:00+07:00
+both_wrong,JP,J01,A,R2,2026-12-08T14:00:00+09:00
+both_wrong,ID,I01,B,R3,2026-12-08T10:00:00+07:00

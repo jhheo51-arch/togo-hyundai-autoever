@@ -1,0 +1,5 @@
+scenario,market,dealer,arrival_order,event_id,customer_id,reservation_id,source_sequence,status,scheduled_local
+late_duplicate,JP,J01,1,E01,A,R1,1,booked,2026-12-08T10:00:00+09:00
+late_duplicate,JP,J01,2,E03,A,R2,1,booked,2026-12-08T14:00:00+09:00
+late_duplicate,JP,J01,3,E02,A,R1,2,cancelled,2026-12-08T10:00:00+09:00
+late_duplicate,JP,J01,4,E03,A,R2,1,booked,2026-12-08T14:00:00+09:00

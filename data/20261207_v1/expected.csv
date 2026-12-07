@@ -1,0 +1,8 @@
+scenario,decision,expected_evidence
+missing_cancel,고객 보류,CRM에만 R1이 남음. 고객 A는 재검사 전까지 보류
+same_count,고객 보류,두 명단 모두 고객 한 명이지만 CRM의 R1은 초과이고 R2는 누락
+partial,범위 보류,부분 추출이므로 원본에 없는 행을 취소로 판단할 수 없음
+late_duplicate,통과,이전 예약 취소와 E03 재수신 후에도 R2만 한 번 남음
+release_ok,배포 가능,일본 R1 제거만 발생하고 인도네시아 R3는 원본과 일치
+release_regression,배포 보류,일본 R1 제거는 허용되지만 인도네시아 R3가 10시에서 11시로 변경
+both_wrong,배포 보류,버전 간 차이가 없어도 양쪽 모두 원본의 일본 R2 대신 R1을 보유
