@@ -12,6 +12,12 @@
 
 ## 직무와 사례
 
+### 세 번째 아이템 후보 | 해외 캠페인의 구매 상담과 판매 기회 추적
+
+현지 영업 운영자는 캠페인에서 들어온 상담 신청 중 누가 연락을 기다리고 있고 어떤 상담이 판매 기회로 이어졌는지 확인해야 합니다. Salesforce는 현대오토에버 인도네시아 법인의 IONIQ 5 디지털 캠페인에서 잠재고객 1만 명을 확보한 사례를 소개합니다. 당시 사업 성과는 공개돼 있으나 현재 지원 팀의 진행 과제와 세부 운영 규칙은 미확인입니다. [Salesforce 고객 사례](https://www.salesforce.com/kr/customer-stories/hyundai-autoever/?bc=OTH)
+
+추후 Developer Edition에서 가상 상담 신청을 캠페인과 잠재고객(Lead)에 연결하고, 담당자가 연락 결과를 남긴 뒤 구매 의사가 확인된 건을 판매 기회(Opportunity)로 전환하는 흐름을 시연합니다. 같은 신청의 재수신으로 건수가 늘지 않고, 미연락 목록과 생성된 판매 기회를 각각 원래 신청까지 추적할 수 있으면 완료입니다. 이 절차는 개인 실습 설계입니다. 기존 두 아이템 시연 후 검토합니다.
+
 2026년 4분기 신입 직무는 Salesforce CRM 개발과 운영, 고객 데이터와 행동 데이터 분석, 업무 요구사항 분석과 인터페이스 개발을 포함합니다. 일본 법인의 구매 상담, 시승, 견적 데이터 활용은 공개된 구축 사례입니다. 아래 법인별 조건과 승인 절차는 실습을 위해 설계했습니다. [직무 상세](https://www.bzpp.co.kr/biz/businessDetailView/BR261008A00357) / [Salesforce 구축 사례](https://www.salesforce.com/kr/customer-stories/hyundai-autoever/)
 
 ## 이전 시나리오로 확인한 SQL 실습
