@@ -42,36 +42,91 @@ function inspect() {
   rounds.push(structuredClone({number:rounds.length+1,time:clock(),metrics,records,verdict:metrics[4]?'발송 보류':'검수 통과'}));
   dirty=false;
 }
+function badge(label) {
+  const tone = label === '발송 보류' ? 'hold' : label === '검수 통과' || label === '일치' ? 'pass' : '';
+  return '<span class="badge ' + tone + '">' + label + '</span>';
+}
 function renderHistory() {
-  el('history').innerHTML=rounds.slice().reverse().map(s=>'<details><summary>'+s.number+'회　'+s.verdict+'　'+s.time+' 도쿄</summary><p>CRM 예상 '+s.metrics[0]+'명 / MC 대상 '+s.metrics[1]+'명 / 명단 차이 '+s.metrics[2]+'명 / 문구 불일치 '+s.metrics[3]+'명 / 보류 '+s.metrics[4]+'명</p>'+s.records.map(r=>'<p><b>'+r.customer.name+' / '+r.label+'</b><br>'+(r.expected?'CRM '+r.q.v+'판　'+r.expectedBody+'<br>MC 입력 '+r.target.v+'판 / 이메일 생성 '+r.email.v+'판　'+r.email.body+'<br>':'')+[...r.excluded,...r.errors].join(', ')+'</p>').join('')+'</details>').join('');
+  el('roundSelect').innerHTML = rounds.slice().reverse().map(round =>
+    '<option value="' + round.number + '">' + round.number + '회 / ' + round.time + ' / ' + round.verdict + '</option>'
+  ).join('');
+  renderSelectedRound();
+}
+function renderSelectedRound() {
+  const round = rounds.find(item => item.number === Number(el('roundSelect').value));
+  const a = round.records[0], b = round.records[1];
+  el('history').innerHTML =
+    '<div class="history-summary">' + badge(round.verdict) + '<span>보류 ' + round.metrics[4] + '명</span></div>' +
+    '<div class="history-proof"><small>고객 A / 당시 CRM ' + a.q.v + '판</small><p>' + a.expectedBody + '</p></div>' +
+    '<div class="history-proof"><small>당시 MC 입력 ' + a.target.v + '판 / 이메일 ' + a.email.v + '판</small><p>' + a.email.body + '</p></div>' +
+    '<p class="history-reason">' + (a.errors.join(', ') || '최신 견적과 이메일 본문 일치') + '</p>' +
+    '<div class="history-exclusion"><b>고객 B / 정상 제외</b><p>' + b.excluded.join(', ') + '</p></div>';
 }
 function render() {
-  const s=rounds.at(-1),state=dirty?'재검수 필요':s.verdict;
-  el('outcome').textContent=state;
-  el('verdict').className='verdict '+(dirty?'pending':s.metrics[4]?'':'pass');
-  el('explain').textContent=dirty?'작업본이 변경됐습니다. 다시 검수해 캠페인 판정을 갱신하세요.':s.metrics[4]?'대상 명단은 일치합니다. 고객 A의 이메일에 이전 견적 옵션이 남아 있습니다.':'대상 명단과 최신 견적 안내 문구가 일치합니다.';
-  el('stamp').textContent='최근 검수 '+s.number+'회 / '+s.time+' 도쿄';
-  el('metrics').innerHTML=['CRM 예상','MC 대상','명단 차이','문구 불일치','고유 보류'].map((name,i)=>'<div class="metric"><small>'+name+'</small><strong>'+s.metrics[i]+'명</strong></div>').join('');
-  const filter=el('filter').value;
-  const visible=s.records.filter(r=>filter==='전체'||(filter==='문구 불일치'?r.mismatch:r.label==='정상 제외'));
-  if(!visible.some(r=>r.customer.id===selected)) selected=visible[0]?.customer.id;
-  el('roster').innerHTML=visible.map(r=>'<div class="entry"><b>'+r.customer.name+'　'+r.customer.id+'</b><span>CRM '+(r.expected?'포함':'제외')+' / MC '+(r.included?'포함':'제외')+'</span><span>'+r.label+'</span><button data-id="'+r.customer.id+'">상세 보기</button></div>').join('')||'<p>해당 결과가 없습니다.</p>';
-  const c=customers.find(c=>c.id===selected);
-  el('actions').parentElement.hidden=!c;
-  if(!c)return;
-  const r=evaluate(c);
-  el('detailTitle').textContent=c.name+' 검수 상세';
-  el('identity').textContent=c.id+' / 구독자 '+c.key+' / 견적 '+c.quote;
-  el('actions').hidden=!r.expected;
-  if(!r.expected){el('evidence').textContent='정상 제외 사유　'+r.excluded.join(', ');return;}
-  el('evidence').innerHTML='<div class="compare"><div class="proof"><small>CRM 기대 본문</small><b>최신 견적 '+r.q.v+'판</b><p>'+r.expectedBody+'</p></div><div class="proof"><small>가상 이메일 본문 / 템플릿 '+r.email.template+'판</small><b>생성에 쓴 견적 '+r.email.v+'판</b><p>'+r.email.body+'</p></div></div><p>원천 변경 / CRM 수신　'+events.filter(e=>e.id===c.id).map(e=>e.v+'판 '+e.changed+' / '+e.received).join('　|　')+'</p>';
-  el('draft').textContent='현재 MC 입력　'+r.target.v+'판 / '+r.target.option+'　　이메일 생성 시각 '+r.email.generated;
-  el('sync').disabled=r.target.v===r.q.v;
-  el('generate').disabled=r.email.v===r.target.v;
-  el('review').disabled=!dirty;
+  const snapshot = rounds.at(-1);
+  const state = dirty ? '재검수 필요' : snapshot.verdict;
+  el('outcome').textContent = state;
+  el('verdict').className = 'verdict ' + (dirty ? 'pending' : snapshot.metrics[4] ? '' : 'pass');
+  el('explain').textContent = dirty ? '작업본을 수정했습니다. 다시 검수하세요.' :
+    snapshot.metrics[4] ? '고객 A의 이전 옵션을 확인하세요.' : '최신 견적과 이메일이 일치합니다.';
+  el('stamp').textContent = snapshot.number + '회 / ' + snapshot.time + ' 도쿄';
+  el('metrics').innerHTML = ['CRM 예상','MC 대상','명단 차이','문구 불일치','고유 보류'].map((name,i) =>
+    '<div class="metric ' + (i > 2 && snapshot.metrics[i] ? 'alert' : '') + '"><small>' +
+    name + '</small><strong>' + snapshot.metrics[i] + '명</strong></div>').join('');
+  const filter = el('filter').value;
+  const visible = snapshot.records.filter(record => filter === '전체' ||
+    (filter === '문구 불일치' ? record.mismatch : record.label === '정상 제외'));
+  if (!visible.some(record => record.customer.id === selected)) selected = visible[0]?.customer.id;
+  el('roster').innerHTML = visible.map(record =>
+    '<button class="entry" data-id="' + record.customer.id + '" aria-pressed="' + (selected === record.customer.id) + '">' +
+    '<b>' + record.customer.name + ' / ' + record.customer.id + '</b><small>CRM ' +
+    (record.expected ? '포함' : '제외') + ' / MC ' + (record.included ? '포함' : '제외') +
+    '</small>' + badge(record.label) + '</button>').join('') || '<p class="empty">해당 결과가 없습니다.</p>';
+  const customer = customers.find(item => item.id === selected);
+  el('actions').hidden = !customer;
+  if (!customer) {
+    el('detailTitle').textContent = '검수 상세';
+    el('identity').textContent = '';
+    el('evidence').innerHTML = '<p class="empty">선택한 결과에 해당하는 고객이 없습니다.</p>';
+    return;
+  }
+  const record = evaluate(customer);
+  el('detailTitle').textContent = customer.name + ' 문구 비교';
+  el('identity').textContent = customer.id + ' / ' + customer.key + ' / ' + customer.quote;
+  el('actions').hidden = !record.expected;
+  if (!record.expected) {
+    el('evidence').innerHTML = '<div class="proof"><b>정상 제외</b><p>' + record.excluded.join('<br>') + '</p></div>';
+    return;
+  }
+  const matched = record.expectedBody === record.email.body;
+  // All rendered content comes from the fixed fictional fixtures.
+  const expectedText = record.expectedBody.replace(record.q.option, '<mark>' + record.q.option + '</mark>');
+  const emailOption = record.email.v === 2 ? '열선 패키지' : record.q.option;
+  const emailText = record.email.body.replace(emailOption, '<mark>' + emailOption + '</mark>');
+  el('evidence').innerHTML =
+    '<div class="compare"><div class="proof"><small>CRM 기대 본문</small><b>최신 견적 ' +
+    record.q.v + '판</b><p>' + expectedText + '</p></div><div class="proof email ' + (matched ? 'matched' : '') +
+    '"><small>가상 이메일 / 템플릿 ' + record.email.template + '판</small><b>견적 ' +
+    record.email.v + '판으로 생성</b><p>' + emailText + '</p></div></div>' +
+    '<div class="source-log">' + events.filter(event => event.id === customer.id).map(event =>
+      '<span><b>' + event.v + '판</b> 변경 ' + event.changed + '<br>수신 ' + event.received + '</span>').join('') + '</div>';
+  el('draft').innerHTML = '<p>현재 MC 입력 <strong>' + record.target.v + '판 / ' + record.target.option +
+    '</strong></p><p>이메일 생성 ' + record.email.generated + ' / 입력 수정 후 본문을 다시 생성하세요.</p>';
+  el('sync').disabled = record.target.v === record.q.v;
+  el('generate').disabled = record.email.v === record.target.v;
+  el('review').disabled = !dirty;
 }
-el('roster').onclick=e=>{if(e.target.dataset.id){selected=e.target.dataset.id;render();el('detailTitle').tabIndex=-1;el('detailTitle').focus();}};
-el('filter').onchange=render;
+el('roster').onclick = event => {
+  const button = event.target.closest('button[data-id]');
+  if (button) {
+    selected = button.dataset.id;
+    render();
+    el('detailTitle').tabIndex = -1;
+    el('detailTitle').focus();
+  }
+};
+el('filter').onchange = render;
+el('roundSelect').onchange = renderSelectedRound;
 el('sync').onclick=()=>{
   const r=evaluate(customers.find(c=>c.id===selected));
   Object.assign(r.target,{v:r.q.v,option:r.q.option,model:r.q.model,quote:r.q.quote});
