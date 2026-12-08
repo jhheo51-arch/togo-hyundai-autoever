@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><label>법인 변경 검사 레코드</label><nameField><displayFormat>CI-{000000}</displayFormat><label>번호</label><type>AutoNumber</type></nameField><pluralLabel>법인 변경 검사 레코드</pluralLabel><sharingModel>ControlledByParent</sharingModel></CustomObject>
