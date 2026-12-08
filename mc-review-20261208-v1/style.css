@@ -72,11 +72,12 @@ button:disabled { color: #667889; background: #ecf0f4; border-color: transparent
 .middle { display: grid; grid-template-rows: 1fr auto; gap: 12px; min-width: 0; }
 .distribution { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; }
 .distribution .panel-heading { width: 100%; }
-.donut { width: clamp(160px, calc(100svh - 680px), 240px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+.chart-summary { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+.donut { width: clamp(160px, calc(100svh - 720px), 200px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
 .donut > div { background: white; border-radius: 50%; width: 76%; height: 76%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .donut strong { font-size: 40px; font-weight: 600; line-height: 1.2; }
 .donut span { font-size: 14px; color: var(--muted); }
-.legend { display: flex; gap: 18px; width: 100%; justify-content: center; margin: 6px 0 0; }
+.legend { display: grid; gap: 14px; margin: 0; }
 .legend div { display: grid; grid-template-columns: 7px auto; align-items: center; gap: 3px; font-size: 14px; }
 .legend i { width: 7px; height: 7px; border-radius: 50%; }
 .legend b { grid-column: 2; font-size: 16px; }
@@ -86,15 +87,21 @@ button:disabled { color: #667889; background: #ecf0f4; border-color: transparent
 #chartBasis { font-size: 13px; color: var(--muted); }
 .verdict { border-radius: 20px; padding: 16px 18px; background: var(--navy); color: white; }
 .verdict h2 { font-size: 28px; margin: 3px 0; }
+.verdict-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.verdict-heading small { white-space: nowrap; }
 .verdict small { color: #c7dff9; font-size: 13px; }
 .verdict p { font-size: 15px; color: #e1eeff; }
+.verdict #reasonTitle { font-weight: 600; font-size: 16px; margin-top: 6px; }
+.verdict #nextAction { color: white; font-weight: 550; margin-top: 10px; }
+.unverified { color: #9b491b !important; font-weight: 600; }
 .verdict.pass { background: #164e42; }
-#actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+#actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 #review { grid-column: 1 / -1; }
 #actions button:not(:disabled):hover { box-shadow: inset 0 0 0 2px #74b8ef; }
 #actions button { font-size: 17px; min-height: 44px; padding: 6px; }
 #actions .primary { background: #0176d3; color: white; border-color: #0176d3; }
 #actions .primary:disabled { background: #50677f; border-color: transparent; color: #e0e7ef; }
+#contextAction { width: 100%; margin-top: 8px; font-size: 16px; background: white; color: var(--navy); }
 .detail { display: flex; flex-direction: column; }
 .tabs { display: flex; gap: 8px; border-radius: 26px; background: #f0f3f6; padding: 4px; align-self: flex-start; margin-bottom: 14px; }
 .tabs button { background: transparent; border: 0; border-radius: 24px; min-height: 38px; padding: 5px 18px; }
@@ -106,6 +113,8 @@ button:disabled { color: #667889; background: #ecf0f4; border-color: transparent
 .proof { border-radius: 16px; padding: 16px; background: #f0f7ff; border: 1px solid #dbeaff; }
 .proof.email { background: #faf4ed; border-color: #efdfcb; }
 .proof.email.matched { background: #edf7f2; border-color: #d0e8dd; }
+.proof.email.unverified-body { background: #f4f6f8; border-color: #dce3eb; }
+.email.unverified-body mark { color: #005fb2; }
 .proof small { display: block; font-size: 14px; color: var(--muted); }
 .proof b { display: block; font-size: 21px; font-weight: 600; margin: 10px 0 16px; }
 .proof p { font-size: 20px; line-height: 1.65; }
@@ -157,12 +166,14 @@ footer { padding-top: 8px; font-size: 12px; color: var(--muted); }
   .donut { width: 160px; }
   .donut strong { font-size: 36px; }
   .distribution { gap: 4px; }
-  .legend { margin: 4px 0 0; }
+  .legend { margin: 0; gap: 10px; }
   .legend b { font-size: 15px; }
   .verdict { padding: 12px 14px; }
   .verdict h2 { font-size: 24px; }
   .verdict > small { display: none; }
-  #actions { margin-top: 10px; gap: 8px; }
+  #actions { margin-top: 6px; gap: 8px; }
+  .verdict #reasonTitle { margin-top: 2px; }
+  .verdict #nextAction { margin-top: 6px; }
   #actions button { min-height: 44px; font-size: 16px; }
   .proof { padding: 12px; }
   .proof p { font-size: 18px; line-height: 1.55; }
@@ -200,4 +211,5 @@ footer { padding-top: 8px; font-size: 12px; color: var(--muted); }
   .compare { grid-template-columns: 1fr; }
   .proof p { font-size: 18px; }
   .audience-help { padding-top: 14px; }
+  .chart-summary { flex-wrap: wrap; }
 }

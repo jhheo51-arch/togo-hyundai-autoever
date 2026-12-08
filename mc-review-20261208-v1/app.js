@@ -77,7 +77,7 @@ function renderDistribution(snapshot) {
   el('legend').innerHTML = [['보류',held,'hold'],['일치',passed,'pass'],['정상 제외',excluded,'excluded']]
     .map(([name,value,tone]) => '<div><i class="' + tone + '"></i><span>' + name +
       '</span><b>' + value + '명</b></div>').join('');
-  el('chartBasis').textContent = snapshot.number + '회 결과 / 후보 ' + total + '명 기준';
+  el('chartBasis').textContent = snapshot.number + '회 결과 / 후보 ' + total + '명' + (dirty ? ' / 재검증 전' : ' 기준');
 }
 function selectTab(history) {
   el('comparison').hidden = history;
@@ -97,13 +97,58 @@ document.querySelector('.tabs').onkeydown = event => {
     event.preventDefault();
   }
 };
+function renderOperations(customer) {
+  const snapshot = rounds.at(-1);
+  const candidates = customers.map(evaluate);
+  const active = candidates.find(record => record.expected && record.errors.length) ||
+    candidates.find(record => record.expected);
+  const inputStale = active.errors.includes('MC 개인화 입력 불일치');
+  const next = inputStale ? 'sync' : active.mismatch ? 'generate' : dirty ? 'review' : null;
+  const pending = dirty || snapshot.metrics[4] > 0;
+  el('outcome').textContent = pending ? '발송 보류' : '검증 통과';
+  el('verdict').className = 'verdict' + (pending ? '' : ' pass');
+  el('reasonTitle').textContent = inputStale ? '보류 사유: 이전 견적 사용' :
+    active.mismatch ? '보류 사유: 이메일 본문 미갱신' :
+    dirty ? '보류 사유: 수정 후 미검증' : '대상자와 개인화 본문 검증 완료';
+  el('explain').textContent = pending ? active.customer.name + ' / CRM ' + active.q.v +
+    '판, 이메일 ' + active.email.v + '판' : '가상 검증 결과이며 실제 발송은 없습니다.';
+  el('workStatus').textContent = dirty ? '수정 후 미검증' : '현재 작업본';
+  el('workStatus').className = dirty ? 'unverified' : '';
+  const onCustomer = customer?.id === active.customer.id;
+  el('actions').hidden = !pending || !onCustomer;
+  el('contextAction').hidden = pending && onCustomer;
+  const labels = {sync:'1. MC 입력 갱신',generate:'2. 본문 재생성',review:'3. 재검증 실행'};
+  el('nextAction').textContent = pending ? (onCustomer ? '다음 조치: ' + labels[next].slice(3) : active.customer.name + '의 보류 건을 먼저 해결하세요.') : '다음 조치: 검증 이력 확인';
+  for (const id of ['sync','generate','review']) {
+    el(id).classList.toggle('primary', id === next);
+    if (id === next) el(id).setAttribute('aria-current','step');
+    else el(id).removeAttribute('aria-current');
+  }
+  el('sync').disabled = !inputStale;
+  el('generate').disabled = active.email.body === bodyFor(active.target) && active.email.v === active.target.v;
+  el('review').disabled = !dirty;
+  el('contextAction').textContent = pending ? active.customer.name + ' 보류 건 보기' : '검증 이력 확인';
+  el('contextAction').onclick = () => {
+    if (pending) {
+      el('filter').value = '전체';
+      selected = active.customer.id;
+      selectTab(false);
+      render();
+      focusNextAction();
+    } else {
+      el('roundSelect').value = String(rounds.at(-1).number);
+      renderSelectedRound();
+      selectTab(true);
+      el('roundSelect').focus({preventScroll:true});
+    }
+  };
+}
+function focusNextAction() {
+  const button = el('actions').hidden ? el('contextAction') : el('actions').querySelector('.primary');
+  button?.focus({preventScroll:true});
+}
 function render() {
   const snapshot = rounds.at(-1);
-  const state = dirty ? '재검증 필요' : snapshot.verdict;
-  el('outcome').textContent = state;
-  el('verdict').className = 'verdict ' + (dirty ? 'pending' : snapshot.metrics[4] ? '' : 'pass');
-  el('explain').textContent = dirty ? '작업본 변경, 재검증이 필요합니다.' :
-    snapshot.metrics[4] ? '고객 A의 이전 옵션을 확인하세요.' : '최신 견적과 이메일이 일치합니다.';
   el('stamp').textContent = '최근 검증 ' + snapshot.number + '회 / ' + snapshot.time + ' 도쿄' + (dirty ? ' / 작업본 재검증 필요' : '');
   renderDistribution(snapshot);
   el('metrics').innerHTML = [
@@ -112,7 +157,7 @@ function render() {
     '<small>명</small></strong><span>' + label + '</span></div>').join('');
   const filter = el('filter').value;
   const visible = snapshot.records.filter(record => filter === '전체' ||
-    (filter === '문구 불일치' ? record.mismatch : record.label === '정상 제외'));
+    (filter === '발송 보류' ? record.errors.length > 0 : filter === '문구 불일치' ? record.mismatch : record.label === '정상 제외'));
   if (!visible.some(record => record.customer.id === selected)) selected = visible[0]?.customer.id;
   el('roster').innerHTML = visible.map(record =>
     '<button class="entry" data-id="' + record.customer.id + '" aria-pressed="' + (selected === record.customer.id) + '">' +
@@ -120,8 +165,7 @@ function render() {
     (record.expected ? '포함' : '제외') + ' / MC ' + (record.included ? '포함' : '제외') +
     '</small>' + badge(record.label) + '</button>').join('') || '<p class="empty">해당 결과가 없습니다.</p>';
   const customer = customers.find(item => item.id === selected);
-  el('actions').hidden = !customer;
-  el('excludedAction').hidden = Boolean(customer);
+  renderOperations(customer);
   if (!customer) {
     el('detailTitle').textContent = '개인화 콘텐츠 검증';
     el('identity').textContent = '';
@@ -139,8 +183,6 @@ function render() {
     (met ? 'met' : 'unmet') + '">' + value + '</strong></div>').join('');
   el('detailTitle').textContent = customer.name + ' / 개인화 콘텐츠 검증';
   el('identity').textContent = customer.id + ' / ' + customer.key + ' / ' + customer.quote;
-  el('actions').hidden = !record.expected;
-  el('excludedAction').hidden = record.expected;
   el('draft').hidden = !record.expected;
   if (!record.expected) {
     el('evidence').innerHTML = '<div class="proof"><b>정상 제외</b><p>' + record.excluded.join('<br>') + '</p></div>';
@@ -153,7 +195,7 @@ function render() {
   const emailText = record.email.body.replace(emailOption, '<mark>' + emailOption + '</mark>');
   el('evidence').innerHTML =
     '<div class="compare"><div class="proof"><small>CRM 기준 콘텐츠</small><b>최신 견적 ' +
-    record.q.v + '판</b><p>' + expectedText + '</p></div><div class="proof email ' + (matched ? 'matched' : '') +
+    record.q.v + '판</b><p>' + expectedText + '</p></div><div class="proof email ' + (matched ? (dirty ? 'unverified-body' : 'matched') : '') +
     '"><small>이메일 미리보기 / 템플릿 ' + record.email.template + '판</small><b>견적 ' +
     record.email.v + '판으로 생성</b><p>' + emailText + '</p></div></div>' +
     '<section class="source-section"><h3>견적 수신 이력</h3><table class="source-log"><thead><tr>' +
@@ -164,10 +206,9 @@ function render() {
     '</tbody></table><p>늦게 도착한 2판은 최신 견적을 덮어쓰지 않습니다.</p></section>';
   el('draft').innerHTML = '<p>MC 개인화 입력 <strong>' + record.target.v + '판 / ' + record.target.option +
     '</strong></p><p>이메일 생성 ' + record.email.generated + ' / ' +
-    (matched ? (dirty ? '본문 일치, 재검증 필요' : '최신 본문 검증 완료') : '최신 입력 반영 후 본문 재생성 필요') + '</p>';
-  el('sync').disabled = record.target.v === record.q.v;
-  el('generate').disabled = record.email.v === record.target.v;
-  el('review').disabled = !dirty;
+    (matched ? (dirty ? '본문 갱신 완료, 재검증 전' : '최신 본문 검증 완료') :
+      record.errors.includes('MC 개인화 입력 불일치') ? 'MC 입력 갱신 후 본문 재생성 필요' :
+        '입력 갱신 완료, 본문 재생성 필요') + '</p>';
 }
 el('roster').onclick = event => {
   const button = event.target.closest('button[data-id]');
@@ -184,14 +225,14 @@ el('roundSelect').onchange = renderSelectedRound;
 el('sync').onclick=()=>{
   const r=evaluate(customers.find(c=>c.id===selected));
   Object.assign(r.target,{v:r.q.v,option:r.q.option,model:r.q.model,quote:r.q.quote});
-  ticks++;dirty=true;render();
+  ticks++;dirty=true;selectTab(false);render();focusNextAction();
 };
 el('generate').onclick=()=>{
   const c=customers.find(c=>c.id===selected), target=targets.find(t=>t.key===c.key);
   ticks++;emails.set(c.key,{...emails.get(c.key),v:target.v,body:bodyFor(target),generated:clock()});
-  dirty=true;render();
+  dirty=true;selectTab(false);render();focusNextAction();
 };
-el('review').onclick=()=>{ticks++;inspect();renderHistory();render();};
+el('review').onclick=()=>{ticks++;inspect();renderHistory();selectTab(false);render();focusNextAction();};
 el('download').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(rounds,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='MC-검증이력.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
