@@ -1,0 +1,19 @@
+name: CRM recovery checks
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check browser module syntax
+        run: node --check data-recovery-review/app.mjs
+      - name: Run recovery and existing CRM tests
+        run: node --test data-recovery-review/core.test.mjs shared/reservation.test.cjs mc-review-20261208-v1/validation.test.cjs mc-review-20261208-v1/expiry.test.cjs
