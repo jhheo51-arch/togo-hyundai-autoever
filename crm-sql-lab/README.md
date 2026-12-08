@@ -1,6 +1,6 @@
 # Salesforce CRM 운영 SQL 개인 실습
 
-**[브라우저 학습실 열기](https://crm-sql-learning-room-20261208.sooyeon-jun-0389.chatgpt.site)**: 개념노트, 100문제 직접 풀기, 내 복습과 심화 과정을 한 화면에서 사용합니다. 소유자 비공개 사이트이며 기록은 현재 브라우저에 저장됩니다. [사용과 결과 저장 방법](learning-room/README.md)
+**[브라우저 학습실 열기](https://crm-sql-learning-room-20261208.sooyeon-jun-0389.chatgpt.site)**: SQL을 처음 보면 첫 연습에서 행과 열부터 읽습니다. 개념노트, 표 설명, 100문제 직접 풀기, 내 복습과 심화 과정을 한 화면에서 사용합니다. 소유자 비공개 사이트이며 기록은 현재 브라우저에 저장됩니다. [사용과 결과 저장 방법](learning-room/README.md)
 
 **100문제 다음에는 [심화 과정 24과제와 프로젝트 2개](advanced/README.md)를 진행합니다.** [첫 파일 만들기](advanced/FIRST-STEPS.md), [프로젝트 1: 딜러 원본 검수](advanced/projects/P1.md), [프로젝트 2: Salesforce 검수와 후속 작업](advanced/projects/P2.md), [완료 관문](advanced/READINESS.md)을 제공합니다. 구현할 과제와 가상 입력을 준비한 상태이며 수료만으로 실무 투입을 보장하지 않습니다.
 
