@@ -1,5 +1,7 @@
 # 처음 시작하는 CRM SQL과 Apex 100문제
 
+**[공부, 정답 확인과 제출을 처음부터 설명하는 안내](../STUDY-FLOW.md)** / [반복해서 막힐 때 작은 보충](../learning-room/support/README.md)
+
 [브라우저 문제 풀이와 저장 방법](../learning-room/README.md) / [100문제 다음 심화 과정](../advanced/README.md)
 
 SQL을 처음 접하는 학습자가 가상 딜러, 고객, 문의, 시승 데이터를 조회하고 Salesforce에서 작은 기능을 개발하는 과정입니다. 현대오토에버의 CRM 직무를 참고해 만든 개인 교육과정입니다.

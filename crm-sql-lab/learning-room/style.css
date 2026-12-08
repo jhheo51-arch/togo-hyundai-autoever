@@ -29,3 +29,5 @@
 
 .getting-ready{display:block!important;border:0}.getting-ready>summary{font-size:13px;min-height:24px;font-weight:500}.getting-ready[open]>div{margin-top:10px}.getting-ready .links{margin-top:8px!important}@media(min-width:761px) and (max-width:1100px){.course-actions{max-width:none;flex-wrap:nowrap}.course-actions a,.course-actions button{font-size:12px;padding:6px 8px}}@media(min-width:761px){.section-heading{margin-bottom:8px}.section-heading h2{margin:0}.getting-ready{margin-top:8px}}
 @media(min-width:761px){body[data-view="concept"] main{padding-top:6px;padding-bottom:6px}}
+
+#warmup-comment{min-height:90px;font-family:inherit}

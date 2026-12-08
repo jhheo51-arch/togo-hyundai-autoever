@@ -1,5 +1,7 @@
 # 공부하고 결과를 저장하는 방법
 
+처음이면 [공부 시작부터 풀이 등록까지](../STUDY-FLOW.md)를 사용합니다. 이 문서는 기본 100문제의 상세 제출 안내입니다. R과 M 문제의 제출 폴더는 통합 안내의 과정별 표를 따릅니다.
+
 ## 문제 정의
 
 코드를 읽을 때 이해되는 것과 스스로 작성하는 것은 다릅니다. 이 과정은 직접 쓴 코드, 실제 결과, 틀린 이유를 함께 남겨 스스로 설명할 수 있는 개발 경험을 만드는 것이 목표입니다.
@@ -23,7 +25,7 @@
 
 | 문제 | 실행하는 곳 | 내가 저장할 코드 | 함께 남길 결과 |
 |---|---|---|---|
-| 001~070 | DB Browser, Execute SQL | submissions/001.sql처럼 번호별 파일 | 001-result.csv 또는 학습기록의 결과표 |
+| 001~070 | 웹 학습실 또는 DB Browser의 Execute SQL | submissions/001.sql처럼 번호별 파일 | 001-result.csv 또는 학습기록의 결과표 |
 | 071~080 | Developer Console, Query Editor | submissions/071.soql처럼 번호별 파일 | 071-result.md에 실제 이름과 건수 |
 | 081~090 | Execute Anonymous | submissions/081.apex처럼 번호별 파일 | 학습기록에 USER_DEBUG 값 |
 | 091~095 | CRMPractice 클래스 | submissions/CRMPractice.cls 최신본 | submissions/091.md처럼 문제별 호출 코드와 실제 로그 |

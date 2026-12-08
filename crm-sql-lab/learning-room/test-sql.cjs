@@ -8,6 +8,9 @@ const setup=fs.readFileSync(path.join(root,'dist/setup.sql'),'utf8');
 const course=JSON.parse(fs.readFileSync(path.join(root,'dist/course.json'),'utf8'));
 async function execute(code,inputSetup=setup){let result;const context={importScripts:()=>{},initSqlJs:()=>init({locateFile:f=>path.join(root,'dist/vendor',f)}),postMessage:v=>{result=JSON.parse(JSON.stringify(v));}};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(root,'sql-worker.js'),'utf8'),context);await context.onmessage({data:{code,setup:inputSetup}});return result;}
 (async()=>{for(const q of course.questions.filter(x=>x.kind==='SQL')){const r=await execute(q.answer);assert.equal(r.ok,true,`${q.id}: ${r.error}`);assert.deepEqual(r.columns,q.expected[0],q.id);assert.deepEqual(r.values,q.expectedValues,q.id);}console.log('SQL engine: 70 expected results passed');
+const drills=JSON.parse(fs.readFileSync(path.join(root,'support/drills.json'),'utf8'));
+for(const d of drills.filter(x=>x.kind==='SQL')){const r=await execute(d.answer);assert.equal(r.ok,true,d.id);assert.deepEqual(r.columns,d.columns,d.id);assert.deepEqual(r.values,d.expected,d.id);}
+assert.equal(drills.length,6);console.log('Support exercises: 4 SQL expected results and 6 problem definitions passed');
 for(const q of course.retries.filter(x=>x.kind==='SQL')){const r=await execute(q.answer,q.setup);assert.equal(r.ok,true,q.id);assert.deepEqual(r.columns,q.expectedColumns,q.id);assert.deepEqual(r.values,q.expectedValues,q.id);}
 console.log('Retry SQL engine: 7 independent fixtures and expected results passed');
 const variants=[
