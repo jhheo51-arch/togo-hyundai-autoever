@@ -6,7 +6,8 @@ WITH h AS
 SELECT case_id,
        event_id,
        team,
-       ROUND((JULIANDAY(COALESCE(next_start, '2026-12-07 12:00:00')) - JULIANDAY(started_at)) * 1440, 1) AS minutes
+       ROUND((JULIANDAY(MIN(COALESCE(next_start, '2026-12-07 12:00:00'), '2026-12-07 12:00:00')) - JULIANDAY(started_at)) * 1440, 1) AS minutes
 FROM h
+WHERE started_at < '2026-12-07 12:00:00'
 ORDER BY case_id,
          event_id;

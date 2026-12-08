@@ -38,12 +38,14 @@ ORDER BY c.case_id;
 SELECT c.case_id,
        ROUND((JULIANDAY('2026-12-07 12:00:00') - JULIANDAY(c.opened_at)) * 1440, 1) AS waiting_minutes
 FROM cases c
-WHERE NOT EXISTS
+WHERE c.opened_at <= '2026-12-07 12:00:00'
+AND NOT EXISTS
     (SELECT 1
      FROM activities a
      WHERE a.case_id = c.case_id
        AND a.actor = 'agent'
-       AND a.visibility = 'public')
+       AND a.visibility = 'public'
+       AND a.happened_at <= '2026-12-07 12:00:00')
 ORDER BY waiting_minutes DESC,
          c.case_id;
 ~~~
@@ -54,7 +56,7 @@ ORDER BY waiting_minutes DESC,
 | C04 | 120.0 |
 | C06 | 60.0 |
 
-**풀이** 현재 시각 대신 고정 기준 시각을 사용합니다.
+**풀이** 문의 접수 시각과 답변 시각을 모두 정오 기준으로 제한합니다. 정오 이후 답변은 당시 미응답 판정을 바꾸지 않습니다.
 
 **직접 확인** 원본 행 하나를 골라 왜 이 결과에 포함되거나 제외됐는지 설명하세요.
 
@@ -177,8 +179,9 @@ WITH h AS
 SELECT case_id,
        event_id,
        team,
-       ROUND((JULIANDAY(COALESCE(next_start, '2026-12-07 12:00:00')) - JULIANDAY(started_at)) * 1440, 1) AS minutes
+       ROUND((JULIANDAY(MIN(COALESCE(next_start, '2026-12-07 12:00:00'), '2026-12-07 12:00:00')) - JULIANDAY(started_at)) * 1440, 1) AS minutes
 FROM h
+WHERE started_at < '2026-12-07 12:00:00'
 ORDER BY case_id,
          event_id;
 ~~~
@@ -190,7 +193,7 @@ ORDER BY case_id,
 | C01 | H3 | Sales | 60.0 |
 | C02 | H4 | Support | 180.0 |
 
-**풀이** 마지막 미종료 구간의 끝은 고정 기준 시각입니다.
+**풀이** MIN으로 다음 담당 시작과 정오 중 이른 시각을 고릅니다. 정오 이후에 시작한 구간은 포함하지 않습니다.
 
 **직접 확인** 원본 행 하나를 골라 왜 이 결과에 포함되거나 제외됐는지 설명하세요.
 

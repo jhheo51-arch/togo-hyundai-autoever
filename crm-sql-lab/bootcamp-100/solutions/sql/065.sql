@@ -3,12 +3,14 @@ SELECT c.case_id,
 FROM cases c
 LEFT JOIN business_calendar b ON b.ends_at > c.opened_at
 AND b.starts_at < '2026-12-07 12:00:00'
-WHERE NOT EXISTS
+WHERE c.opened_at <= '2026-12-07 12:00:00'
+AND NOT EXISTS
     (SELECT 1
      FROM activities a
      WHERE a.case_id = c.case_id
        AND a.actor = 'agent'
-       AND a.visibility = 'public')
+       AND a.visibility = 'public'
+       AND a.happened_at <= '2026-12-07 12:00:00')
 GROUP BY c.case_id
 ORDER BY waiting_minutes DESC,
          c.case_id;

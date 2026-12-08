@@ -10,11 +10,15 @@
 
 ## 먼저 따라 입력하기
 
+<details><summary>직접 시도한 뒤 예제 코드 보기</summary>
+
 ~~~sql
 SELECT dealer_id
 FROM dealers
 ORDER BY dealer_id;
 ~~~
+
+</details>
 
 data/crm-training.sqlite3에서 실행하세요. 열과 행을 읽은 뒤 문제를 풉니다. 각 문제는 독립적인 조회이며 원본을 바꾸지 않습니다.
 
@@ -24,11 +28,15 @@ data/crm-training.sqlite3에서 실행하세요. 열과 행을 읽은 뒤 문제
 
 고객 표의 customer_id는 고객을 구별하는 번호이고 name은 이름입니다. customer_id와 dealer_id는 목적이 다릅니다. 고객 번호가 A인 사람은 딜러 번호 J01에 속합니다.
 
+<details><summary>직접 시도한 뒤 예제 코드 보기</summary>
+
 ~~~sql
 SELECT customer_id, name
 FROM customers
 ORDER BY customer_id;
 ~~~
+
+</details>
 
 첫 줄은 보여줄 두 열, 둘째 줄은 읽을 표, 셋째 줄은 정렬할 열입니다. 줄바꿈은 사람이 읽기 편하도록 한 것입니다. 쉼표는 나열, 별표는 모든 열, 세미콜론은 문장 끝입니다. SELECT 같은 명령은 대소문자가 달라도 되지만 이 교재는 대문자로 통일합니다. customer_id처럼 밑줄이 있는 이름은 한 단어입니다.
 

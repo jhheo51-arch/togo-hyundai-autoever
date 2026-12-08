@@ -16,7 +16,7 @@ Account는 거래처, Contact는 연락처, Case는 문의입니다. SQL의 표�
 
 SOQL은 SELECT Name FROM Account처럼 객체의 필드를 읽습니다. SELECT * 대신 필요한 필드를 직접 적습니다. Contact에서 Account.Name은 연락처가 연결된 거래처의 이름을 읽는 표현입니다. Account 쪽에서 (SELECT LastName FROM Contacts)는 소속된 연락처 목록을 읽습니다.
 
-**075번 준비** 집계 결과의 자동 열 이름은 expr0처럼 보일 수 있습니다. 이 문제에서는 이름 대신 거래처별 인원 2,1,1을 확인합니다. Query Editor에서 Tooling API 옵션을 해제한 일반 조회를 사용합니다.
+**075번 준비** 집계 결과의 자동 열 이름은 expr0처럼 보일 수 있습니다. AccountId는 길고 조직마다 다른 값입니다. 먼저 071번에서 조회한 Id와 Name의 대응을 기록해 두고, 075번의 AccountId와 연결해 JP 2명, ID 1명, KR 1명인지 확인합니다. 숫자 세 개만 보고 법인이 맞다고 판단하지 않습니다. Query Editor에서 Tooling API 옵션을 해제한 일반 조회를 사용합니다.
 
 **직무 연결** Salesforce 화면에 보이는 거래처와 문의의 관계를 조회하고 잘못 연결되거나 빠진 정보를 찾는 연습입니다.
 

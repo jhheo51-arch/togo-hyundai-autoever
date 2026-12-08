@@ -116,12 +116,14 @@ SELECT c.case_id,
 FROM cases c
 LEFT JOIN business_calendar b ON b.ends_at > c.opened_at
 AND b.starts_at < '2026-12-07 12:00:00'
-WHERE NOT EXISTS
+WHERE c.opened_at <= '2026-12-07 12:00:00'
+AND NOT EXISTS
     (SELECT 1
      FROM activities a
      WHERE a.case_id = c.case_id
        AND a.actor = 'agent'
-       AND a.visibility = 'public')
+       AND a.visibility = 'public'
+       AND a.happened_at <= '2026-12-07 12:00:00')
 GROUP BY c.case_id
 ORDER BY waiting_minutes DESC,
          c.case_id;
@@ -133,7 +135,7 @@ ORDER BY waiting_minutes DESC,
 | C04 | 120.0 |
 | C06 | 60.0 |
 
-**풀이** 미응답 문의의 계산 끝을 정오로 고정합니다.
+**풀이** 문의 접수 시각과 답변 시각을 모두 정오 기준으로 제한합니다. 정오 이후 답변은 당시 미응답 판정을 바꾸지 않습니다.
 
 **직접 확인** 원본 행 하나를 골라 왜 이 결과에 포함되거나 제외됐는지 설명하세요.
 
@@ -146,12 +148,14 @@ WITH w AS
    FROM cases c
    LEFT JOIN business_calendar b ON b.ends_at > c.opened_at
    AND b.starts_at < '2026-12-07 12:00:00'
-   WHERE NOT EXISTS
+   WHERE c.opened_at <= '2026-12-07 12:00:00'
+   AND NOT EXISTS
        (SELECT 1
         FROM activities a
         WHERE a.case_id = c.case_id
           AND a.actor = 'agent'
-          AND a.visibility = 'public')
+          AND a.visibility = 'public'
+          AND a.happened_at <= '2026-12-07 12:00:00')
    GROUP BY c.case_id)
 SELECT case_id,
        minutes
@@ -166,7 +170,7 @@ ORDER BY minutes DESC,
 | C02 | 180.0 |
 | C04 | 120.0 |
 
-**풀이** 초과와 이상은 경계값 90에서 달라집니다.
+**풀이** 문의 접수 시각과 답변 시각을 모두 정오 기준으로 제한합니다. 정오 이후 답변은 당시 미응답 판정을 바꾸지 않습니다.
 
 **직접 확인** 원본 행 하나를 골라 왜 이 결과에 포함되거나 제외됐는지 설명하세요.
 
@@ -179,8 +183,9 @@ WITH h AS
                                 ORDER BY started_at, event_id) AS next_start
    FROM handoffs)
 SELECT team,
-       ROUND(SUM((JULIANDAY(COALESCE(next_start, '2026-12-07 12:00:00')) - JULIANDAY(started_at)) * 1440), 1) AS total_minutes
+       ROUND(SUM((JULIANDAY(MIN(COALESCE(next_start, '2026-12-07 12:00:00'), '2026-12-07 12:00:00')) - JULIANDAY(started_at)) * 1440), 1) AS total_minutes
 FROM h
+WHERE started_at < '2026-12-07 12:00:00'
 GROUP BY team
 ORDER BY total_minutes DESC,
          team;
@@ -191,7 +196,7 @@ ORDER BY total_minutes DESC,
 | Support | 240.0 |
 | Sales | 120.0 |
 
-**풀이** 같은 팀에 돌아온 경우도 모든 구간을 합합니다.
+**풀이** MIN으로 다음 담당 시작과 정오 중 이른 시각을 고릅니다. 정오 이후에 시작한 구간은 포함하지 않습니다.
 
 **직접 확인** 원본 행 하나를 골라 왜 이 결과에 포함되거나 제외됐는지 설명하세요.
 
