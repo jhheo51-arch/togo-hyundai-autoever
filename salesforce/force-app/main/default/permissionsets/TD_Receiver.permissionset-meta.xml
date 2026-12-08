@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"><classAccesses><apexClass>TDInboundService</apexClass><enabled>true</enabled></classAccesses><customPermissions><enabled>true</enabled><name>TD_Receive</name></customPermissions><label>시승 외부 수신 추가 권한</label></PermissionSet>
