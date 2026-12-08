@@ -96,7 +96,17 @@
     const verdict = unavailable ? '검증 불가' : metrics[4]>0 ? '발송 보류' : metrics[1]===0 ? '대상 없음' : '검증 통과';
     return {records,metrics,rawRows:extractionFailed?null:rows.length,extractionFailed,unavailable,verdict};
   }
-  const api = {subject,bodyFor,scenarios,fixture,validate};
+  // Bind approval to effective inputs, not arrival order of obsolete events.
+  function signature(state) {
+    const effective = validate(state).records.map(r=>({customer:r.customer,q:r.q &&
+      Object.fromEntries(['id','quote','v','model','option'].map(k=>[k,r.q[k]]))}));
+    return JSON.stringify({campaign:state.campaign,extraction:state.extraction, effective,
+      targets:state.targets,emails:state.emails});
+  }
+  function approvalCurrent(approval,state) {
+    return approval?.verdict==='검증 통과' && approval.signature===signature(state);
+  }
+  const api = {subject,bodyFor,scenarios,fixture,validate,signature,approvalCurrent};
   if (typeof module !== 'undefined' && module.exports) module.exports=api;
   else root.MCReview=api;
 })(globalThis);

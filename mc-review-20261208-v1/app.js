@@ -3,12 +3,14 @@ const {fixture,validate,bodyFor,scenarios} = MCReview;
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text = value => escapeHtml(value);
 const rounds = [];
+const expirations = [];
+let currentExpiry='';
 let state=fixture(), selected='S-101', dirty=false, ticks=0;
 const clock=()=>String(12+Math.floor(ticks/60)).padStart(2,'0')+':'+String(ticks%60).padStart(2,'0');
 const countText = value => value === null ? '—' : value;
 function inspect() {
   rounds.push(structuredClone({...validate(state),number:rounds.length+1,time:clock(),
-    scenario:state.scenario,scenarioName:scenarios[state.scenario],source:state}));
+    scenario:state.scenario,scenarioName:scenarios[state.scenario],source:state,signature:MCReview.signature(state)}));
   dirty=false;
 }
 function badge(label) {
@@ -25,7 +27,7 @@ function issueEvidence(record,result) {
   return null;
 }
 function renderHistory() {
-  el('roundSelect').innerHTML=rounds.slice().reverse().map(r=>'<option value="'+r.number+'">'+r.number+'회 / '+text(r.scenarioName)+' / '+r.verdict+'</option>').join('');
+  el('roundSelect').innerHTML=rounds.slice().reverse().map(r=>'<option value="'+r.number+'">'+r.number+'회 / '+text(r.scenarioName)+' / '+r.verdict+(expirations.some(e=>e.round===r.number)?' (만료)':'')+'</option>').join('');
   selectHistoryRound();
 }
 function selectHistoryRound() {
@@ -42,7 +44,7 @@ function renderSelectedRound() {
   el('history').innerHTML='<div class="history-summary">'+badge(round.verdict)+'<span>'+round.time+' / '+(round.metrics[4]===null?'보류 인원 미확인':'보류 '+round.metrics[4]+'명')+'</span></div>'+
     (issue || '<div class="history-proof"><small>당시 CRM '+(r.q? r.q.v+'판':'견적 없음')+'</small><p>'+text(r.expectedSubject||'발송 대상 아님')+'</p><p>'+text(r.expectedBody||r.excluded.join(', '))+'</p></div>'+
     '<div class="history-proof"><small>당시 MC 입력 '+(r.target?r.target.v+'판':'없음')+' / 이메일 '+(r.email?r.email.v+'판':'없음')+'</small><p>'+text(r.email?.subject||'제목 없음')+'</p><p>'+text(r.email?.body||'본문 없음')+'</p></div>')+
-    '<p class="history-reason">'+text(r.errors.join(', ')||r.excluded.join(', ')||'제목과 본문 및 대상 일치')+'</p>';
+    (expirations.some(e=>e.round===round.number)?'<p class="history-reason">현재 승인 무효: '+text(expirations.find(e=>e.round===round.number).reason)+'</p>':'')+'<p class="history-reason">'+text(r.errors.join(', ')||r.excluded.join(', ')||'제목과 본문 및 대상 일치')+'</p>';
 }
 function renderDistribution(snapshot) {
   const total=snapshot.records.length, held=snapshot.metrics[4];
@@ -66,6 +68,7 @@ function guidance(result) {
   if(result.extractionFailed) return {active,next:'repair',reason:'MC 명단 추출 실패',note:'원본 미확인 / 발송 보류',repairLabel:'MC 명단 다시 추출'};
   if(active?.targets?.length>1) return {active,next:'repair',reason:'구독자 키 중복',note:active.key+' / '+active.targets.length+'행, 1명',repairLabel:'중복 원본 재추출'};
   if(active&&!active.known&&active.included) return {active,next:'repair',reason:'MC에만 있는 고객',note:active.key+' / CRM 대응 없음',repairLabel:'미등록 대상 제외'};
+  if(active?.known&&!active.expected&&active.included) return {active,next:'repair',reason:'수신 동의 철회 / 이전 통과 만료',note:'CRM 미동의 / MC에 대상 잔존',repairLabel:'철회 고객 대상 제외'};
   const note=active ? active.customer.name+' / CRM '+(active.q?.v??'—')+'판, 이메일 '+(active.email?.v??'—')+'판' : '대상 없음';
   if(active?.inputMismatch) return {active,next:'sync',reason:'이전 견적 사용',note};
   if(errors.some(e=>e.includes('이메일')&& !e.includes('발송 불가'))) return {active,next:'generate',reason:errors.find(e=>e.includes('이메일')),note};
@@ -74,7 +77,11 @@ function guidance(result) {
 let currentGuide;
 function renderOperations(result) {
   const guide=guidance(result);currentGuide=guide;
-  const pending=dirty||result.verdict!=='검증 통과';
+  const pending=dirty||!MCReview.approvalCurrent(rounds.at(-1),state);
+  const canChange=!pending;
+  el('sourceChanges').hidden=!canChange;
+  el('restoreConsent').hidden=result.verdict!=='대상 없음'||dirty;
+  el('expiryNote').textContent='';
   el('outcome').textContent=result.unavailable?'검증 불가':dirty?'발송 보류':result.verdict;
   el('verdict').className='verdict'+(!pending?' pass':'');
   el('reasonTitle').textContent=(pending?'보류 사유: ':'')+guide.reason;
@@ -84,7 +91,7 @@ function renderOperations(result) {
   const actionable=pending && Boolean(guide.next);
   el('actions').hidden=!actionable||!onCustomer;
   el('contextAction').hidden=actionable&&onCustomer;
-  const repairMode=['unknown','duplicate','extraction'].includes(state.scenario);
+  const repairMode=guide.next==='repair'||!state.customers[0].consent;
   el('repair').hidden=!repairMode;el('sync').hidden=repairMode;el('generate').hidden=repairMode;
   el('repair').textContent=guide.repairLabel||({unknown:'미등록 대상 제외',duplicate:'중복 원본 재추출',extraction:'MC 명단 다시 추출'}[state.scenario]||'원본 복구');
   const labels={sync:'MC 입력 갱신',generate:'이메일 재생성',review:'재검증 실행',repair:el('repair').textContent};
@@ -111,7 +118,7 @@ function renderDetail(record,result) {
   if(!record){el('detailTitle').textContent='선택 결과 없음';el('identity').textContent='';el('eligibility').innerHTML='<p class="empty">선택된 고객이 없습니다.</p>';el('evidence').innerHTML='<p class="empty">이 필터에 해당하는 대상자가 없습니다.</p>';return;}
   const c=record.customer;
   el('detailTitle').textContent=c.name+' / 검증 근거';
-  el('identity').textContent=c.id+' / '+record.key+(record.q?' / '+record.q.quote:'');
+  el('identity').textContent=currentExpiry ? currentExpiry+' / '+c.id : c.id+' / '+record.key+(record.q?' / '+record.q.quote:'');
   el('eligibility').innerHTML=[['방문 상태',record.known?(c.visited?'방문 완료':'방문 미완료'):'미확인'],['이메일 수신',record.known?(c.consent?'동의':'미동의'):'미확인'],['CRM 선정 결과',record.expected?'대상 포함':'대상 제외']].map(([label,value])=>'<div class="rule"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
   const issue=issueEvidence(record,result);
   if(issue){el('evidence').innerHTML=issue;return;}
@@ -120,7 +127,7 @@ function renderDetail(record,result) {
   const tone=matched?(dirty?'unverified-body':'matched'):'';
   el('evidence').innerHTML='<div class="compare"><div class="proof"><small>CRM 기준 / 견적 '+record.q.v+'판</small><b class="email-subject">'+text(record.expectedSubject)+'</b><p>'+highlight(record.expectedBody,record.q.option)+'</p></div>'+
     '<div class="proof email '+tone+'"><small>이메일 / 견적 '+(email?.v??'—')+'판</small><b class="email-subject '+(record.subjectMismatch?'subject-error':'')+'">'+text(email?.subject||'제목 없음')+'</b><p>'+highlight(email?.body||'본문 없음',email?.v===2?'열선 패키지':record.q.option)+'</p></div></div>'+
-    (state.scenario==='stale'?'<section class="source-section"><h3>견적 수신 이력</h3><table class="source-log"><thead><tr><th>견적</th><th>변경 시각</th><th>CRM 수신</th><th>CRM 적용</th></tr></thead><tbody>'+state.events.filter(e=>e.id===c.id).map(e=>'<tr><th>'+e.v+'판</th><td>'+e.changed+'</td><td>'+e.received+'</td><td>'+(e.v===record.q.v?'최신 유지':'미적용')+'</td></tr>').join('')+'</tbody></table><p>늦게 도착한 2판은 최신 견적을 덮어쓰지 않습니다.</p></section>':
+    (state.scenario==='stale'?'<section class="source-section"><h3>견적 수신 이력</h3><table class="source-log"><thead><tr><th>견적</th><th>변경 시각</th><th>CRM 수신</th><th>CRM 적용</th></tr></thead><tbody>'+[record.q,...state.events.filter(e=>e.id===c.id&&e.v<record.q.v).slice(-1)].map(e=>'<tr><th>'+e.v+'판</th><td>'+e.changed+'</td><td>'+e.received+'</td><td>'+(e.v===record.q.v?'최신 유지':'미적용')+'</td></tr>').join('')+'</tbody></table><p>늦게 도착한 2판은 최신 견적을 덮어쓰지 않습니다.</p></section>':
     '<section class="source-section"><h3>검증 사유</h3><p class="issue-reasons">'+text(record.errors.join(', ')||(dirty?'수정 완료, 재검증 필요':'제목과 본문 및 대상 일치'))+'</p><p>제목과 본문을 각각 CRM 기준 콘텐츠와 대조합니다.</p></section>');
   el('draft').hidden=false;
   el('draft').innerHTML='<p>MC 개인화 입력 <strong>'+text(record.target?record.target.v+'판 / '+record.target.option:'대상 없음')+'</strong></p><p>이메일 생성 '+text(email?.generated||'미확인')+' / '+(dirty?'수정 후 재검증 필요':record.errors.length?'오류 수정 필요':'최신 콘텐츠 검증 완료')+'</p>';
@@ -141,7 +148,7 @@ function render() {
 }
 function changed() {ticks++;dirty=true;selectTab(false);render();focusNextAction();}
 el('scenario').innerHTML=Object.entries(scenarios).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('');
-el('scenario').onchange=()=>{state=fixture(el('scenario').value);ticks++;el('filter').value='전체';selected=(validate(state).records.find(r=>r.errors.length)||validate(state).records[0]).key;inspect();renderHistory();selectTab(false);render();};
+el('scenario').onchange=()=>{state=fixture(el('scenario').value);currentExpiry='';ticks++;el('filter').value='전체';selected=(validate(state).records.find(r=>r.errors.length)||validate(state).records[0]).key;inspect();renderHistory();selectTab(false);render();};
 el('roster').onclick=event=>{const button=event.target.closest('button[data-key]');if(button){selected=button.dataset.key;selectTab(false);render();el('detailTitle').tabIndex=-1;el('detailTitle').focus({preventScroll:true});}};
 el('filter').onchange=render;
 el('compareTab').onclick=()=>selectTab(false);el('historyTab').onclick=()=>selectTab(true);
@@ -153,10 +160,27 @@ el('repair').onclick=()=>{
   const result=validate(state),r=currentGuide.active;
   if(result.extractionFailed){state.targets=fixture('healthy').targets;state.extraction={status:'complete',batch:'MC-RETRY-'+(ticks+1),error:null};}
   else if(r.targets?.length>1){state.targets=state.targets.filter(t=>t.key!==r.key).concat(fixture('healthy').targets.filter(t=>t.key===r.key));}
-  else if(!r.known){state.targets=state.targets.filter(t=>t.key!==r.key);delete state.emails[r.key];}
+  else if(!r.known||!r.expected){state.targets=state.targets.filter(t=>t.key!==r.key);delete state.emails[r.key];}
   else return;
   selected=validate(state).records.find(r=>r.expected)?.key;changed();
 };
 el('review').onclick=()=>{ticks++;inspect();renderHistory();selectTab(false);render();focusNextAction();};
-el('download').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(rounds,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='MC-검증이력.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+el('download').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({rounds,expirations},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='MC-검증이력.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+function sourceChanged(reason,mutate) {
+  const previous=rounds.at(-1);
+  const wasValid=MCReview.approvalCurrent(previous,state);
+  mutate();ticks++;currentExpiry=reason;
+  if(wasValid&&!MCReview.approvalCurrent(previous,state))expirations.push({round:previous.number,reason,time:clock()});
+  inspect();renderHistory();selectTab(false);render();focusNextAction();
+}
+el('withdrawConsent').onclick=()=>sourceChanged('수신 동의 철회로 이전 통과 무효',()=>{state.customers[0].consent=false;});
+el('newQuote').onclick=()=>sourceChanged('CRM 견적 변경으로 이전 통과 무효',()=>{
+  const q=validate(state).records.find(r=>r.key==='S-101').q;
+  state.events.push({...q,v:q.v+1,option:q.option==='프리미엄 오디오'?'파노라마 루프':'프리미엄 오디오',changed:clock(),received:clock()});
+});
+el('restoreConsent').onclick=()=>{
+  state.customers[0].consent=true;
+  if(!state.targets.some(t=>t.key==='S-101'))state.targets.push(fixture('healthy').targets[0]);
+  selected='S-101';changed();
+};
 inspect();renderHistory();render();

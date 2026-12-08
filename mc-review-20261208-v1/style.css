@@ -244,3 +244,14 @@ footer { padding-top: 8px; font-size: 12px; color: var(--muted); }
   .audience-help { padding-top: 14px; }
   .chart-summary { flex-wrap: wrap; }
 }
+
+#sourceChanges {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#sourceChanges button {font-size:15px;padding:6px}
+#restoreConsent {width:100%;margin-top:8px;font-size:15px}
+#expiryNote:empty {display:none}
+#expiryNote {font-size:14px;color:#9b491b;margin:0 0 6px}
+.suite-nav {display:flex;gap:4px;align-items:center}
+.suite-nav a {padding:6px 10px;text-decoration:none;color:#526273;border-radius:20px;white-space:nowrap;font-size:14px}
+.suite-nav a[aria-current=page] {background:#032d60;color:#fff}
+.topbar {gap:12px}
+@media(max-width:650px){.suite-nav{width:100%;justify-content:space-between}.suite-nav a{font-size:13px;padding:6px}.topbar{padding-top:8px}}
