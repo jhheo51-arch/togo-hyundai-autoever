@@ -40,6 +40,7 @@ python crm-sql-lab/learning-room/build.py
 python crm-sql-lab/advanced/check_materials.py
 node crm-sql-lab/learning-room/test-sql.cjs
 node crm-sql-lab/learning-room/test-beginner.cjs
+node crm-sql-lab/learning-room/test-storage.cjs
 ```
 
 바뀐 원본과 dist를 함께 커밋하고 master에 푸시합니다. 저장소 Actions의 pages build and deployment 결과를 확인한 뒤 새 주소에서 첫 연습을 실행합니다. Pages 설정은 Settings, Pages의 master 브랜치와 저장소 루트를 사용합니다. 별도 유료 호스팅과 Codex 작업 실행은 배포 유지 조건이 아닙니다.

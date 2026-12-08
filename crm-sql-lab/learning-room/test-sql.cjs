@@ -22,7 +22,7 @@ const variants=[
 for(let i=0;i<7;i++){const q=course.retries[i];const r=await execute(q.answer,q.setup+variants[i][0]);assert.equal(r.ok,true,q.id);assert.deepEqual(r.values,variants[i][1],q.id+' changed input');}
 console.log('Retry SQL engine: 7 changed-input cases passed');
 
-for(const code of ['DELETE FROM customers;','SELECT 1; SELECT 2;','WITH c AS (SELECT 1) DELETE FROM customers;','SELECT bad_column FROM customers;','PRAGMA query_only=OFF;','SELECT 1; ATTACH DATABASE ":memory:" AS other;']){const r=await execute(code);assert.equal(r.ok,false,code);}console.log('Rejected: writes, multiple statements, invalid column and settings changes');
+for(const code of ['WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<2001) SELECT x FROM n;','DELETE FROM customers;','SELECT 1; SELECT 2;','WITH c AS (SELECT 1) DELETE FROM customers;','SELECT bad_column FROM customers;','PRAGMA query_only=OFF;','SELECT 1; ATTACH DATABASE ":memory:" AS other;']){const r=await execute(code);assert.equal(r.ok,false,code);}console.log('Rejected: writes, multiple statements, invalid column and settings changes');
 assert.equal(course.retries.length,10);assert.deepEqual(course.retries.map(q=>q.module),[1,2,3,4,5,6,7,8,9,10]);assert.equal(course.retries[7].kind,'SOQL');assert.equal(course.retries[8].kind,'Apex');assert.equal(course.retries[9].kind,'Apex');
 assert.equal(course.questions.length,100);assert.equal(course.advanced.length,24);assert.equal(course.questions[70].task.startsWith('CRM100'),true);console.log('Course package: 100 problems, 24 advanced tasks passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

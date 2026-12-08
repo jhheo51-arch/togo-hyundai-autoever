@@ -9,20 +9,36 @@ let state={version:1,records:{},advanced:{},last:'001'};
 function validBackup(data){
  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
  if(!object(data)||data.version!==1||!object(data.records)||!object(data.advanced))return false;
+ if(data.last!==undefined&&!(typeof data.last==='string'&&/^\d{3}$/.test(data.last)&&Number(data.last)>=1&&Number(data.last)<=100))return false;
  if(data.retries!==undefined){if(!object(data.retries))return false;for(const [id,r] of Object.entries(data.retries)){if(!/^R(0[1-9]|10)$/.test(id)||!validBackup({version:1,records:{'001':r},advanced:{}}))return false;}}
  for(const [id,r] of Object.entries(data.records)){
   if(!/^\d{3}$/.test(id)||Number(id)<1||Number(id)>100||!object(r)||typeof r.code!=='string'||typeof r.note!=='string'||!Array.isArray(r.attempts))return false;
+  if(['help','solution','manual'].some(k=>r[k]!==undefined&&typeof r[k]!=='boolean'))return false;
+  if(r.checkedCode!==undefined&&r.checkedCode!==null&&typeof r.checkedCode!=='string')return false;
+  if(r.step!==undefined&&(!Number.isInteger(r.step)||r.step<0||r.step>2))return false;
   if(r.attempts.some(x=>!object(x)||typeof x.at!=='string'||typeof x.code!=='string'||typeof x.pass!=='boolean'))return false;
   if(r.result!=null){const v=r.result;if(!object(v)||typeof v.pass!=='boolean'||typeof v.message!=='string')return false;
+   if(v.pass&&v.columns===undefined)return false;
+   if(v.columns===undefined&&v.values!==undefined)return false;
    if(v.columns!==undefined&&(!Array.isArray(v.columns)||!v.columns.every(x=>typeof x==='string')||!Array.isArray(v.values)||!v.values.every(row=>Array.isArray(row)&&row.length===v.columns.length&&row.every(x=>x===null||typeof x==='string'||typeof x==='number'))))return false;
   }
  }
  return Object.entries(data.advanced).every(([id,r])=>/^A(0[1-9]|1\d|2[0-4])$/.test(id)&&object(r)&&typeof r.note==='string'&&typeof r.checked==='boolean');
 }
-let loadFailed=false;
-try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(!validBackup(parsed))throw Error('기록 형식이 맞지 않습니다.');state=parsed;}}catch(e){loadFailed=true;$('#storage-warning').textContent='기존 기록을 읽지 못했습니다. 원본을 덮어쓰지 않고 이번 기록은 메모리에만 보관합니다. 전체 기록 백업으로 내려받으세요.';}
+function persistStudyState(storage,key,value,expectedRaw){
+ if(storage.getItem(key)!==expectedRaw)return {ok:false,conflict:true};
+ const raw=JSON.stringify(value);storage.setItem(key,raw);return {ok:true,raw};
+}
+let loadFailed=false,writeBlocked=false,observedRaw=null;
+try{const raw=localStorage.getItem(KEY);observedRaw=raw;if(raw){const parsed=JSON.parse(raw);if(!validBackup(parsed))throw Error('기록 형식이 맞지 않습니다.');state=parsed;}}catch(e){loadFailed=true;$('#storage-warning').textContent='기존 기록을 읽지 못해 원본을 덮어쓰지 않습니다. 아래 버튼으로 읽지 못한 원본을 보관하고 복구 도움을 요청하세요. 이번 입력은 메모리에만 남으며 전체 기록 백업은 이번 입력만 담습니다. ';if(observedRaw!==null){const rescue=document.createElement('button');rescue.id='export-damaged';rescue.textContent='읽지 못한 원본 내려받기';rescue.onclick=()=>download('study-unreadable-record.txt',observedRaw);$('#storage-warning').append(rescue);}else{$('#storage-warning').textContent='브라우저 저장 공간에 접근하지 못했습니다. 이번 입력은 메모리에만 보관합니다. 전체 기록 백업으로 내려받고 브라우저의 저장 설정을 확인하세요.';}}
 function notice(t){$('#notice').textContent=t;}
-function save(){if(loadFailed)return;try{localStorage.setItem(KEY,JSON.stringify(state));}catch{ $('#storage-warning').textContent='브라우저에 저장하지 못했습니다. 현재 내용을 잃지 않도록 전체 기록 백업을 내려받으세요.';}}
+function save(){
+ if(loadFailed||writeBlocked)return;
+ try{const result=persistStudyState(localStorage,KEY,state,observedRaw);
+  if(!result.ok){writeBlocked=true;$('#storage-warning').textContent='다른 탭에서 학습 기록이 바뀌었습니다. 기존 기록을 덮어쓰지 않도록 이 탭의 자동 저장을 멈췄습니다. 현재 코드는 내려받거나 전체 기록 백업으로 보관한 뒤 새로고침하세요. 두 백업의 같은 문제는 직접 비교해 합쳐 주세요.';return;}
+  observedRaw=result.raw;
+ }catch{$('#storage-warning').textContent='브라우저에 저장하지 못했습니다. 현재 내용을 잃지 않도록 전체 기록 백업을 내려받으세요.';}
+}
 function record(id){return state.records[id]??={code:'',note:'',attempts:[],help:false,solution:false,result:null,checkedCode:null};}
 function passed(q){const r=state.records[q.id];return !!(r&&r.result?.pass&&r.checkedCode===r.code);}
 function review(q){const r=state.records[q.id];return !!(r&&(r.help||r.solution||r.result?.pass===false));}
@@ -48,6 +64,7 @@ function render(){
  $('#tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
  $('#modules').innerHTML=concepts.map((v,i)=>`<button data-module="${i+1}" aria-label="${i+1}단원 ${esc(course.questions[i*10].moduleTitle)}" title="${esc(course.questions[i*10].moduleTitle)}" class="${moduleFilter===i+1?'active':''}">${String(i+1).padStart(2,'0')} ${esc(menuNames[i])}</button>`).join('');
  if(tab==='retry')renderRetry();else if(tab==='start')renderStart();else if(tab==='concept')renderConcept();else if(tab==='advanced')renderAdvanced();else renderPractice();
+ $('#main').scrollTop=0;
 }
 let homeFilter='all',homePage=0;
 function renderConcept(){
@@ -78,7 +95,7 @@ function renderProblem(q){
  function changeStep(delta){step=Math.min(Math.max(step+delta,0),q.steps.length-1);r.step=step;save();$('#step').textContent=q.steps[step];$('#step-count').textContent=`${step+1} / ${q.steps.length}`;$('#previous-step').disabled=step===0;$('#next-step').disabled=step===q.steps.length-1;}$('#previous-step').onclick=()=>changeStep(-1);$('#next-step').onclick=()=>changeStep(1);changeStep(0);
  if($('#run'))$('#run').onclick=()=>run(q,r);
  if($('#hint'))$('#hint').onclick=()=>{r.help=true;save();$('#hint-box').hidden=false;$('#hint-box').innerHTML=`<p class="info">${esc(q.hint)}</p>`;};
- if($('#answer'))$('#answer').onclick=()=>{if(!r.code.trim()){notice('먼저 본인 코드를 조금이라도 작성하거나 작은 힌트부터 확인해 주세요.');return;}r.solution=true;save();$('#answer-box').hidden=false;$('#answer-box').innerHTML=`<p class="small">풀이 참고로 기록했습니다. 다음에는 닫고 다시 작성해 보세요.</p><pre>${esc(q.answer)}</pre>`;};
+ if($('#answer'))$('#answer').onclick=()=>{if(!r.code.trim()||(q.kind==='SQL'?!r.attempts.length:!r.manual)){notice('먼저 코드를 작성하고 실행을 시도해 주세요. Salesforce 문제는 실제 결과 메모와 직접 확인 기록이 필요합니다.');return;}r.solution=true;save();$('#answer-box').hidden=false;$('#answer-box').innerHTML=`<p class="small">풀이 참고로 기록했습니다. 다음에는 닫고 다시 작성해 보세요.</p><pre>${esc(q.answer)}</pre>`;};
  $('#download-code').onclick=()=>{if(!r.code.trim()){notice('작성한 코드가 없습니다.');return;}download(`${q.id}.${q.kind==='SQL'?'sql':q.kind==='SOQL'?'soql':'apex'}`,r.code);};
  if($('#download-result'))$('#download-result').onclick=()=>{if(!r.result?.columns||r.checkedCode!==r.code){notice('현재 코드의 실행 결과가 없습니다. 먼저 실행하세요.');return;}const csv=[r.result.columns,...r.result.values].map(row=>row.map(v=>'"'+String(v??'NULL').replaceAll('"','""')+'"').join(',')).join('\r\n');download(`${q.id}-result.csv`,'\uFEFF'+csv,'text/csv;charset=utf-8');};
  $('#download-note').onclick=()=>download(`${q.id}-학습기록.md`,noteText(q,r));
@@ -90,10 +107,10 @@ function resultHTML(r,q){if(!r.result||r.checkedCode!==r.code)return '<p class="
 function run(q,r){
  if(!r.code.trim()){$('#run-result').innerHTML='<p class="error">SQL을 먼저 작성해 주세요. 처음이라면 개념노트의 첫 연습에서 실행 방법을 배울 수 있습니다.</p>';$('#code').focus();return;}
  if(worker){notice('현재 조회가 끝난 뒤 다시 실행해 주세요.');return;}
- const code=r.code;const button=$('#run');button.disabled=true;$('#run-result').innerHTML='<p class="info">가상 데이터에서 조회하고 있습니다.</p>';
+ let finished=false;const code=r.code;const button=$('#run');button.disabled=true;$('#run-result').innerHTML='<p class="info">가상 데이터에서 조회하고 있습니다.</p>';
  worker=new Worker('sql-worker.js');
  const timer=setTimeout(()=>finish({ok:false,error:'조회 시간이 5초를 넘었습니다. 조건이나 반복을 줄여 주세요.'}),5000);
- function finish(v){clearTimeout(timer);worker?.terminate();worker=null;button.disabled=false;
+ function finish(v){if(finished)return;finished=true;clearTimeout(timer);worker?.terminate();worker=null;button.disabled=false;
   const pass=v.ok&&JSON.stringify(v.columns)===JSON.stringify(q.expected[0])&&JSON.stringify(v.values)===JSON.stringify(q.expectedValues);
   const message=pass?'기대 결과와 일치합니다. 왜 맞는지 아래에 설명해 보세요.':v.ok?differenceMessage(q,v):errorHelp(v.error)+' 오류 원문: '+v.error;
   r.attempts.push({at:new Date().toISOString(),code,pass:!!pass,help:r.help||r.solution,message});
@@ -105,9 +122,9 @@ function run(q,r){
 function renderAdvanced(){
  $('#main').innerHTML=`<section class="hero"><div class="eyebrow">100문제 다음 단계</div><h1>작은 업무 요청을<br>끝까지 구현하는 연습</h1><p>심화 과제 24개와 프로젝트 2개. 요구사항부터 권한, 연동, 배포와 장애 대응까지 직접 증거를 남깁니다.</p></section><div class="panel"><h2>실무 준비는 결과로 확인합니다</h2><p>이 과정은 즉시 실무 투입을 보장하지 않습니다. 학습자가 구현한 코드와 실제 검증, 다른 사람의 재현으로 준비도를 확인합니다.</p><div class="links">${link('advanced/README.md','전체 학습 순서')}${link('advanced/SETUP.md','환경 준비')}${link('advanced/BRIDGES.md','기술이 바뀔 때 작은 연습')}${link('advanced/READINESS.md','여덟 가지 완료 관문')}</div></div><div class="cards"><section class="card"><div class="eyebrow">프로젝트 1</div><h2>딜러 원본과 CRM 예약 검수</h2><p>가상 입력을 읽고 누락, 중복, 시간 차이를 분류해 결과 파일을 저장합니다.</p>${link('advanced/projects/P1.md','단계별 구현 안내')}</section><section class="card"><div class="eyebrow">프로젝트 2</div><h2>Salesforce 검수와 후속 작업</h2><p>권한, 최신 원본 확인, 재실행과 실패 처리를 갖춘 운영자 흐름을 만듭니다.</p>${link('advanced/projects/P2.md','단계별 구현 안내')}</section></div><div class="cards">${Array.from({length:8},(_,i)=>{const tasks=course.advanced.filter(x=>x.module===i+1);return `<section class="card"><div class="eyebrow">${i+1}단계</div><h2>${esc(tasks[0].moduleTitle)}</h2><div class="task-list">${tasks.map(t=>`<button data-task="${t.id}">${t.id} ${esc(t.title)}${state.advanced[t.id]?.checked?' / 자기확인':''}</button>`).join('')}</div></section>`;}).join('')}</div><section id="advanced-task" class="panel" hidden></section>`;
 }
-function showTask(id){const t=course.advanced.find(t=>t.id===id);if(!t)return;const r=state.advanced[id]??={note:'',checked:false};const box=$('#advanced-task');box.hidden=false;box.innerHTML=`<span class="badge">${esc(t.job)}</span><h2>${t.id}. ${esc(t.title)}</h2><p class="info">${esc(t.stageNote||'이 과제의 준비 조건을 상세 안내에서 확인하세요.')}</p><p><b>준비할 입력:</b> ${esc(t.input)}</p><ol>${t.steps.map(v=>`<li>${esc(v)}</li>`).join('')}</ol><p><b>완료 기준:</b> ${esc(t.done)}</p><p class="small">저장할 곳: ${esc(t.output)}</p>${link('advanced/'+t.source,'상세 안내')}<label for="evidence">실제 결과와 증거 파일 경로</label><textarea id="evidence">${esc(r.note)}</textarea><div class="actions"><button id="task-check">자기확인 기록</button><button id="task-download">과제 기록 내려받기</button></div><p class="small">구현과 검증은 직접 수행합니다. 이 버튼은 자동 통과 판정이 아닙니다.</p>`;$('#evidence').oninput=e=>{r.note=e.target.value;r.checked=false;save();};$('#task-check').onclick=()=>{if(!r.note.trim()){notice('실제 결과와 증거를 먼저 적어 주세요.');return;}r.checked=true;save();notice('자기확인 기록을 저장했습니다. 독립 검토 완료와는 구분합니다.');};$('#task-download').onclick=()=>download(`${id}-증거.md`,`# ${id} ${t.title}\n\n완료 기준: ${t.done}\n\n${r.note}\n\n상태: ${r.checked?'자기확인':'작성중'}\n`);box.scrollIntoView({behavior:'smooth'});}
+function showTask(id){const t=course.advanced.find(t=>t.id===id);if(!t)return;const r=state.advanced[id]??={note:'',checked:false};const box=$('#advanced-task');box.hidden=false;box.innerHTML=`<span class="badge">${esc(t.job)}</span><h2>${t.id}. ${esc(t.title)}</h2><p class="info">${esc(t.stageNote||'이 과제의 준비 조건을 상세 안내에서 확인하세요.')}</p><p><b>준비할 입력:</b> ${esc(t.input)}</p><ol>${t.steps.map(v=>`<li>${esc(v)}</li>`).join('')}</ol><p><b>완료 기준:</b> ${esc(t.done)}</p><p class="small">저장할 곳: ${esc(t.output)}</p>${link('advanced/'+t.source,'상세 안내')}<label for="evidence">실제 결과와 증거 파일 경로</label><textarea id="evidence">${esc(r.note)}</textarea><div class="actions"><button id="task-check">자기확인 기록</button><button id="task-download">과제 기록 내려받기</button></div><p class="small">구현과 검증은 직접 수행합니다. 이 버튼은 자동 통과 판정이 아닙니다.</p>`;$('#evidence').oninput=e=>{r.note=e.target.value;r.checked=false;save();};$('#task-check').onclick=()=>{if(!r.note.trim()){notice('실제 결과와 증거를 먼저 적어 주세요.');return;}r.checked=true;save();notice('자기확인 기록을 저장했습니다. 독립 검토 완료와는 구분합니다.');};$('#task-download').onclick=()=>download(`${id}-증거.md`,`# ${id} ${t.title}\n\n완료 기준: ${t.done}\n\n${r.note}\n\n상태: ${r.checked?'자기확인':'작성중'}\n`);box.scrollIntoView({behavior:'auto',block:'start'});}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a.brand');if(!b)return;if(b.dataset.retry){retrySelected=b.dataset.retry;tab='retry';render();}else if(b.dataset.tab){tab=b.dataset.tab;render();}else if(b.dataset.module){moduleFilter=Number(b.dataset.module);tab='practice';selected=course.questions[(moduleFilter-1)*10].id;render();}else if(b.dataset.go){selected=b.dataset.go;if(tab==='concept'||tab==='advanced'||tab==='start')tab='practice';const q=course.questions.find(q=>q.id===selected);if(moduleFilter&&q.module!==moduleFilter)moduleFilter=q.module;render();}else if(b.dataset.task)showTask(b.dataset.task);else if(b.classList.contains('brand')){e.preventDefault();tab='concept';render();}});
 document.addEventListener('change',e=>{if(e.target.id==='module-filter'){moduleFilter=Number(e.target.value);renderPractice();}else if(e.target.id==='solo'){solo=e.target.checked;renderPractice();}});
 $('#export-all').onclick=()=>download(`crm-학습백업-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(state,null,2),'application/json');
 $('#restore').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>5000000)throw Error('5MB 이하의 학습 백업 파일을 선택해 주세요.');const data=JSON.parse(await file.text());if(!validBackup(data))throw Error('지원하는 학습 백업 형식이 아닙니다.');let added=0,kept=0;const pending=[];for(const [id,r] of Object.entries(data.records)){if(!course.questions.some(q=>q.id===id)||typeof r.code!=='string'||typeof r.note!=='string'||!Array.isArray(r.attempts)||r.attempts.some(x=>typeof x.at!=='string'||typeof x.code!=='string'))throw Error('문제 기록 형식을 확인해 주세요.');pending.push([id,r]);}for(const [id,r] of Object.entries(data.advanced)){if(!course.advanced.some(t=>t.id===id)||typeof r.note!=='string'||typeof r.checked!=='boolean')throw Error('심화 기록 형식을 확인해 주세요.');}for(const [id,r] of pending){if(state.records[id]&&(state.records[id].code||state.records[id].note||state.records[id].attempts.length)){kept++;continue;}state.records[id]=r;added++;}for(const [id,r] of Object.entries(data.advanced)){if(state.advanced[id]?.note){kept++;continue;}state.advanced[id]=r;added++;}state.retries??={};for(const [id,r] of Object.entries(data.retries||{})){if(state.retries[id]&&(state.retries[id].code||state.retries[id].note||state.retries[id].attempts.length)){kept++;continue;}state.retries[id]=r;added++;}save();render();notice(`${added}개 기록을 가져왔습니다. 기존 내용이 있는 ${kept}개 기록은 덮어쓰지 않았습니다. 가져온 결과는 본인 백업의 기록이며 필요하면 다시 실행해 확인하세요.`);}catch(err){notice('가져오지 못했습니다: '+err.message);}finally{e.target.value='';}};
-Promise.all([fetch('course.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('교재 파일 응답 오류');return r.json();}),fetch('setup.sql').then(r=>{if(!r.ok)throw Error('가상 데이터 응답 오류');return r.text();})]).then(([c,s])=>{course=c;setup=s;if(course.questions.some(q=>q.id===state.last))selected=state.last;render();}).catch(e=>{$('#main').innerHTML=`<div class="error">학습 자료를 불러오지 못했습니다. ${esc(e.message)} 페이지를 새로 열거나 GitHub 교재를 이용해 주세요.</div>`;});
+Promise.all([fetch('course.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('교재 파일 응답 오류');return r.json();}),fetch('setup.sql').then(r=>{if(!r.ok)throw Error('가상 데이터 응답 오류');return r.text();})]).then(([c,s])=>{course=c;setup=s;const savedQuestion=course.questions.find(q=>q.id===state.last);if(savedQuestion){selected=savedQuestion.id;moduleFilter=savedQuestion.module;}render();}).catch(e=>{$('#main').innerHTML=`<div class="error">학습 자료를 불러오지 못했습니다. ${esc(e.message)} 페이지를 새로 열거나 GitHub 교재를 이용해 주세요.</div>`;});

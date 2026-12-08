@@ -78,7 +78,8 @@ for q in retries:
         # 별도 입력 DB를 메모리 원본에서 갱신합니다.
         target=DIST/'retry'/f"{q['id']}.sqlite3"
         with sqlite3.connect(target) as out:
-            temp.backup(out)
+            if list(out.iterdump()) != list(temp.iterdump()):
+                temp.backup(out)
         temp.close()
     if q['prep']:
         (DIST/'retry'/f"{q['id']}-setup.apex").write_text(q['prep'],encoding='utf-8')
