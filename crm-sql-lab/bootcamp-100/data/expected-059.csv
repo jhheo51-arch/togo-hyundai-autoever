@@ -1,0 +1,7 @@
+customer_id,reason
+A,eligible
+B,denied
+C,missing_email
+D,unknown_consent
+E,eligible
+F,eligible

@@ -1,0 +1,7 @@
+customer_id,normalized_email
+A,a@example.invalid
+B,b@example.invalid
+C,NULL
+D,d@example.invalid
+E,a@example.invalid
+F,f@example.invalid

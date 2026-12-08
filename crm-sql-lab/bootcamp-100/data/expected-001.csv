@@ -1,0 +1,7 @@
+customer_id,dealer_id,name,email,consent
+A,J01,Demo A, a@example.invalid ,1
+B,J01,Demo B,b@example.invalid,0
+C,I01,Demo C,NULL,1
+D,I01,Demo D,d@example.invalid,NULL
+E,K01,Demo E,A@example.invalid,1
+F,K01,Demo F,f@example.invalid,1

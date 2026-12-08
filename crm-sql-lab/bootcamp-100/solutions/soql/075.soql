@@ -1,0 +1,1 @@
+SELECT AccountId, COUNT(Id) FROM Contact WHERE LastName LIKE 'CRM100-%' GROUP BY AccountId

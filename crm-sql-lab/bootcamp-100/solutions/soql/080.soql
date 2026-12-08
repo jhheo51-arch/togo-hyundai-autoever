@@ -1,0 +1,1 @@
+SELECT Subject, Contact.LastName FROM Case WHERE Subject LIKE 'CRM100-%' AND ContactId != null AND Contact.Email = null ORDER BY Subject

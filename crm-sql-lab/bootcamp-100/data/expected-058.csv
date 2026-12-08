@@ -1,0 +1,3 @@
+reservation_id,customer_id,scheduled_at
+R2,A,2026-12-08 14:00:00
+R5,F,2026-12-09 09:00:00

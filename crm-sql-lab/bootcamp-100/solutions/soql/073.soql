@@ -1,0 +1,1 @@
+SELECT Id, LastName FROM Contact WHERE LastName LIKE 'CRM100-%' AND Email = null ORDER BY LastName

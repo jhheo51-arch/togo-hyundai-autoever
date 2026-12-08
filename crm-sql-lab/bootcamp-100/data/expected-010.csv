@@ -1,0 +1,6 @@
+case_id,customer_id,priority
+C01,A,High
+C02,B,Normal
+C04,D,Low
+C05,A,Normal
+C06,F,Low

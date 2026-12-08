@@ -1,0 +1,1 @@
+SELECT COUNT() FROM Case WHERE Subject LIKE 'CRM100-%'

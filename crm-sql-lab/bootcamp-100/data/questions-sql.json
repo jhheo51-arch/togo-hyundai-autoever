@@ -1,0 +1,492 @@
+[
+  {
+    "id": 1,
+    "title": "고객 표 열기",
+    "task": "customers의 모든 열을 고객 ID 순으로 조회하세요.",
+    "query": "SELECT * FROM customers ORDER BY customer_id;",
+    "hint": "SELECT *는 모든 열, FROM은 표, ORDER BY는 순서입니다."
+  },
+  {
+    "id": 2,
+    "title": "두 열 고르기",
+    "task": "고객 ID와 이름만 고객 ID 순으로 조회하세요.",
+    "query": "SELECT customer_id,name FROM customers ORDER BY customer_id;",
+    "hint": "열 이름 사이는 쉼표로 구분합니다."
+  },
+  {
+    "id": 3,
+    "title": "출력 열 이름",
+    "task": "고객 ID는 customer, 이름은 display_name으로 표시하세요.",
+    "query": "SELECT customer_id AS customer,name AS display_name FROM customers ORDER BY customer_id;",
+    "hint": "AS 뒤에 출력용 별명을 씁니다."
+  },
+  {
+    "id": 4,
+    "title": "일본 딜러",
+    "task": "JP 법인 딜러의 ID와 이름을 조회하세요.",
+    "query": "SELECT dealer_id,name FROM dealers WHERE market='JP' ORDER BY dealer_id;",
+    "hint": "문자 값은 작은따옴표로 감쌉니다."
+  },
+  {
+    "id": 5,
+    "title": "열린 문의",
+    "task": "Open 문의의 모든 열을 ID 순으로 조회하세요.",
+    "query": "SELECT * FROM cases WHERE status='Open' ORDER BY case_id;",
+    "hint": "WHERE로 조건에 맞는 행을 선택합니다."
+  },
+  {
+    "id": 6,
+    "title": "긴급 문의",
+    "task": "High 문의의 ID와 접수 시각을 조회하세요.",
+    "query": "SELECT case_id,opened_at FROM cases WHERE priority='High' ORDER BY case_id;",
+    "hint": "데이터의 실제 표기와 조건을 맞춥니다."
+  },
+  {
+    "id": 7,
+    "title": "최근 순서",
+    "task": "전체 문의의 ID와 접수 시각을 최근순, 동률은 ID 순으로 보여주세요.",
+    "query": "SELECT case_id,opened_at FROM cases ORDER BY opened_at DESC,case_id;",
+    "hint": "DESC는 내림차순입니다."
+  },
+  {
+    "id": 8,
+    "title": "최근 두 건",
+    "task": "최근 문의 두 건의 ID와 접수 시각을 보여주세요.",
+    "query": "SELECT case_id,opened_at FROM cases ORDER BY opened_at DESC,case_id LIMIT 2;",
+    "hint": "정렬한 다음 LIMIT으로 개수를 제한합니다."
+  },
+  {
+    "id": 9,
+    "title": "상태 종류",
+    "task": "중복을 제거한 문의 상태를 알파벳 순서로 보여주세요.",
+    "query": "SELECT DISTINCT status FROM cases ORDER BY status;",
+    "hint": "DISTINCT는 같은 결과값의 반복을 줄입니다."
+  },
+  {
+    "id": 10,
+    "title": "첫 운영 목록",
+    "task": "열린 문의의 ID, 고객 ID, 우선순위를 오래된 접수 순으로 보여주세요.",
+    "query": "SELECT case_id,customer_id,priority FROM cases WHERE status='Open' ORDER BY opened_at,case_id;",
+    "hint": "선택할 열과 정렬에 쓸 열은 다를 수 있습니다."
+  },
+  {
+    "id": 11,
+    "title": "AND 조건",
+    "task": "Open이면서 High인 문의 ID를 찾으세요.",
+    "query": "SELECT case_id FROM cases WHERE status='Open' AND priority='High' ORDER BY case_id;",
+    "hint": "두 조건을 모두 만족해야 합니다."
+  },
+  {
+    "id": 12,
+    "title": "IN 조건",
+    "task": "High 또는 Normal 문의의 ID와 우선순위를 보여주세요.",
+    "query": "SELECT case_id,priority FROM cases WHERE priority IN ('High','Normal') ORDER BY case_id;",
+    "hint": "IN 안에 가능한 값을 나열합니다."
+  },
+  {
+    "id": 13,
+    "title": "하루 구간",
+    "task": "12월 7일 접수된 문의의 ID와 시각을 고르세요. 다음 날 0시는 제외하세요.",
+    "query": "SELECT case_id,opened_at FROM cases WHERE opened_at>='2026-12-07 00:00:00' AND opened_at<'2026-12-08 00:00:00' ORDER BY case_id;",
+    "hint": "시작 포함, 끝 제외의 조건을 사용합니다."
+  },
+  {
+    "id": 14,
+    "title": "NULL 찾기",
+    "task": "이메일이 NULL인 고객 ID를 찾으세요.",
+    "query": "SELECT customer_id FROM customers WHERE email IS NULL ORDER BY customer_id;",
+    "hint": "NULL은 모르는 값입니다. IS NULL로 찾습니다."
+  },
+  {
+    "id": 15,
+    "title": "거부와 미확인",
+    "task": "동의 0 또는 NULL인 고객 ID와 동의 값을 조회하세요.",
+    "query": "SELECT customer_id,consent FROM customers WHERE consent=0 OR consent IS NULL ORDER BY customer_id;",
+    "hint": "0과 NULL은 서로 다른 상태입니다."
+  },
+  {
+    "id": 16,
+    "title": "문자열 검색",
+    "task": "이름에 Demo A가 포함된 고객 ID와 이름을 찾으세요.",
+    "query": "SELECT customer_id,name FROM customers WHERE name LIKE '%Demo A%' ORDER BY customer_id;",
+    "hint": "%는 다른 글자가 앞뒤에 있어도 됨을 뜻합니다."
+  },
+  {
+    "id": 17,
+    "title": "이메일 정규화",
+    "task": "고객별 이메일 공백 제거와 소문자 변환 결과 normalized_email을 구하세요.",
+    "query": "SELECT customer_id,LOWER(TRIM(email)) AS normalized_email FROM customers ORDER BY customer_id;",
+    "hint": "TRIM을 적용한 결과에 LOWER를 적용합니다."
+  },
+  {
+    "id": 18,
+    "title": "빈값 표시",
+    "task": "정규화 이메일의 NULL을 unknown으로 표시하고 email_display라고 이름 붙이세요.",
+    "query": "SELECT customer_id,COALESCE(LOWER(TRIM(email)),'unknown') AS email_display FROM customers ORDER BY customer_id;",
+    "hint": "COALESCE는 앞에서부터 알려진 값을 선택합니다."
+  },
+  {
+    "id": 19,
+    "title": "조건별 이름",
+    "task": "동의 1은 allowed, 0은 denied, 나머지는 unknown인 consent_label을 만드세요.",
+    "query": "SELECT customer_id,CASE WHEN consent=1 THEN 'allowed' WHEN consent=0 THEN 'denied' ELSE 'unknown' END AS consent_label FROM customers ORDER BY customer_id;",
+    "hint": "CASE WHEN 조건 THEN 결과를 순서대로 적용합니다."
+  },
+  {
+    "id": 20,
+    "title": "안내 후보",
+    "task": "동의 1이고 이메일이 NULL이나 공백만 있는 값이 아닌 고객 ID와 정규화 이메일을 구하세요.",
+    "query": "SELECT customer_id,LOWER(TRIM(email)) AS email FROM customers WHERE consent=1 AND email IS NOT NULL AND TRIM(email)<>'' ORDER BY customer_id;",
+    "hint": "동의와 연락처 존재를 함께 확인합니다."
+  },
+  {
+    "id": 21,
+    "title": "전체 건수",
+    "task": "고객 행 수를 total로 구하세요.",
+    "query": "SELECT COUNT(*) AS total FROM customers;",
+    "hint": "COUNT(*)는 행 수를 셉니다."
+  },
+  {
+    "id": 22,
+    "title": "값 있는 건수",
+    "task": "전체 고객 수 total과 이메일이 NULL 아닌 고객 수 with_email을 구하세요.",
+    "query": "SELECT COUNT(*) AS total,COUNT(email) AS with_email FROM customers;",
+    "hint": "COUNT(열)은 NULL을 제외합니다."
+  },
+  {
+    "id": 23,
+    "title": "상태별 집계",
+    "task": "상태별 문의 수 case_count를 구하세요.",
+    "query": "SELECT status,COUNT(*) AS case_count FROM cases GROUP BY status ORDER BY status;",
+    "hint": "GROUP BY는 집계할 묶음을 정합니다."
+  },
+  {
+    "id": 24,
+    "title": "고객별 집계",
+    "task": "문의가 있는 고객별 문의 수 case_count를 구하세요.",
+    "query": "SELECT customer_id,COUNT(*) AS case_count FROM cases GROUP BY customer_id ORDER BY customer_id;",
+    "hint": "한 행은 고객 한 명입니다."
+  },
+  {
+    "id": 25,
+    "title": "반복 문의",
+    "task": "두 건 이상 문의한 고객과 건수를 찾으세요.",
+    "query": "SELECT customer_id,COUNT(*) AS case_count FROM cases GROUP BY customer_id HAVING COUNT(*)>=2 ORDER BY customer_id;",
+    "hint": "묶음의 조건은 HAVING에 씁니다."
+  },
+  {
+    "id": 26,
+    "title": "조건부 합계",
+    "task": "전체 문의 수 total과 High 건수 high_count를 구하세요.",
+    "query": "SELECT COUNT(*) AS total,SUM(CASE WHEN priority='High' THEN 1 ELSE 0 END) AS high_count FROM cases;",
+    "hint": "맞으면 1, 아니면 0을 합합니다."
+  },
+  {
+    "id": 27,
+    "title": "동의율",
+    "task": "전체 고객 대비 동의 1인 비율 allowed_pct를 퍼센트 소수 한 자리로 구하세요.",
+    "query": "SELECT ROUND(100.0*SUM(CASE WHEN consent=1 THEN 1 ELSE 0 END)/NULLIF(COUNT(*),0),1) AS allowed_pct FROM customers;",
+    "hint": "NULLIF로 빈 분모를 처리하고 100.0으로 실수 계산을 합니다."
+  },
+  {
+    "id": 28,
+    "title": "처음과 마지막",
+    "task": "최초 접수 first_opened와 최종 접수 last_opened를 구하세요.",
+    "query": "SELECT MIN(opened_at) AS first_opened,MAX(opened_at) AS last_opened FROM cases;",
+    "hint": "이 데이터의 날짜 문자열은 정렬 가능한 동일 형식입니다."
+  },
+  {
+    "id": 29,
+    "title": "날짜별 집계",
+    "task": "접수일 opened_day별 문의 수 case_count를 구하세요.",
+    "query": "SELECT DATE(opened_at) AS opened_day,COUNT(*) AS case_count FROM cases GROUP BY DATE(opened_at) ORDER BY opened_day;",
+    "hint": "DATE로 날짜 부분을 얻습니다."
+  },
+  {
+    "id": 30,
+    "title": "0건도 포함",
+    "task": "Open, Closed, Pending의 문의 수를 구하고 Pending은 0으로 남기세요.",
+    "query": "WITH states(status) AS (VALUES ('Open'),('Closed'),('Pending')) SELECT s.status,COUNT(c.case_id) AS case_count FROM states s LEFT JOIN cases c ON c.status=s.status GROUP BY s.status ORDER BY s.status;",
+    "hint": "WITH는 중간 표에 이름을 붙입니다. 상태 표를 먼저 만들고 LEFT JOIN합니다."
+  },
+  {
+    "id": 31,
+    "title": "고객과 딜러",
+    "task": "모든 고객 ID, 딜러 이름 dealer_name, 법인 market을 조회하세요.",
+    "query": "SELECT c.customer_id,d.name AS dealer_name,d.market FROM customers c JOIN dealers d ON d.dealer_id=c.dealer_id ORDER BY c.customer_id;",
+    "hint": "ON에 두 표를 연결할 키를 씁니다."
+  },
+  {
+    "id": 32,
+    "title": "문의와 이름",
+    "task": "문의 ID, 고객 이름 customer_name, 문의 상태를 조회하세요.",
+    "query": "SELECT q.case_id,c.name AS customer_name,q.status FROM cases q JOIN customers c ON c.customer_id=q.customer_id ORDER BY q.case_id;",
+    "hint": "q와 c는 표의 별명입니다."
+  },
+  {
+    "id": 33,
+    "title": "문의 없는 고객",
+    "task": "문의가 없는 고객 ID를 찾으세요.",
+    "query": "SELECT c.customer_id FROM customers c LEFT JOIN cases q ON q.customer_id=c.customer_id WHERE q.case_id IS NULL ORDER BY c.customer_id;",
+    "hint": "LEFT JOIN은 왼쪽 고객을 모두 남깁니다."
+  },
+  {
+    "id": 34,
+    "title": "고객별 0건 포함",
+    "task": "모든 고객 ID와 문의 수 case_count를 구하세요.",
+    "query": "SELECT c.customer_id,COUNT(q.case_id) AS case_count FROM customers c LEFT JOIN cases q ON q.customer_id=c.customer_id GROUP BY c.customer_id ORDER BY c.customer_id;",
+    "hint": "오른쪽 문의 ID를 세야 0건이 가능합니다."
+  },
+  {
+    "id": 35,
+    "title": "행 수 증가",
+    "task": "문의와 활동을 내부 조인한 행 수 joined_rows와 서로 다른 문의 수 distinct_cases를 구하세요.",
+    "query": "SELECT COUNT(*) AS joined_rows,COUNT(DISTINCT q.case_id) AS distinct_cases FROM cases q JOIN activities a ON a.case_id=q.case_id;",
+    "hint": "한 문의에 여러 활동이 있으면 연결 후 행이 늘어납니다."
+  },
+  {
+    "id": 36,
+    "title": "첫 공개 답변",
+    "task": "문의별 첫 공개 상담원 답변 first_reply를 구하세요. 답변 있는 문의만 표시합니다.",
+    "query": "SELECT case_id,MIN(happened_at) AS first_reply FROM activities WHERE actor='agent' AND visibility='public' GROUP BY case_id ORDER BY case_id;",
+    "hint": "담당자 종류와 공개 여부를 먼저 제한합니다."
+  },
+  {
+    "id": 37,
+    "title": "미응답 보존",
+    "task": "모든 문의 ID, 접수 시각, 첫 공개 답변 시각을 보여주세요. 미응답도 남깁니다.",
+    "query": "WITH r AS (SELECT case_id,MIN(happened_at) AS first_reply FROM activities WHERE actor='agent' AND visibility='public' GROUP BY case_id) SELECT c.case_id,c.opened_at,r.first_reply FROM cases c LEFT JOIN r ON r.case_id=c.case_id ORDER BY c.case_id;",
+    "hint": "답변 집계를 만든 뒤 문의에서 LEFT JOIN합니다."
+  },
+  {
+    "id": 38,
+    "title": "미응답 목록",
+    "task": "공개 상담원 답변이 없는 문의 ID를 찾으세요.",
+    "query": "SELECT c.case_id FROM cases c WHERE NOT EXISTS (SELECT 1 FROM activities a WHERE a.case_id=c.case_id AND a.actor='agent' AND a.visibility='public') ORDER BY c.case_id;",
+    "hint": "NOT EXISTS는 해당 조건의 기록이 없는지를 검사합니다."
+  },
+  {
+    "id": 39,
+    "title": "법인별 미응답",
+    "task": "법인별 미응답 건수 unanswered를 구하세요.",
+    "query": "SELECT d.market,COUNT(*) AS unanswered FROM cases c JOIN customers u ON u.customer_id=c.customer_id JOIN dealers d ON d.dealer_id=u.dealer_id WHERE NOT EXISTS (SELECT 1 FROM activities a WHERE a.case_id=c.case_id AND a.actor='agent' AND a.visibility='public') GROUP BY d.market ORDER BY d.market;",
+    "hint": "문의에서 고객, 딜러를 거쳐 법인을 찾습니다."
+  },
+  {
+    "id": 40,
+    "title": "첫 활동의 함정",
+    "task": "첫 활동 any_first와 첫 공개 답변 public_first가 다른 문의를 찾으세요. NULL도 다름으로 처리합니다.",
+    "query": "SELECT c.case_id,MIN(a.happened_at) AS any_first,MIN(CASE WHEN a.actor='agent' AND a.visibility='public' THEN a.happened_at END) AS public_first FROM cases c JOIN activities a ON a.case_id=c.case_id GROUP BY c.case_id HAVING any_first IS NOT public_first ORDER BY c.case_id;",
+    "hint": "SQLite IS NOT 비교는 NULL도 다룰 수 있습니다."
+  },
+  {
+    "id": 41,
+    "title": "달력 경과 분",
+    "task": "각 문의의 첫 공개 답변까지 달력상 경과 분 elapsed_minutes를 소수 한 자리로 구하세요. 미응답은 NULL입니다.",
+    "query": "WITH r AS (SELECT case_id,MIN(happened_at) AS t FROM activities WHERE actor='agent' AND visibility='public' GROUP BY case_id) SELECT c.case_id,ROUND((JULIANDAY(r.t)-JULIANDAY(c.opened_at))*1440,1) AS elapsed_minutes FROM cases c LEFT JOIN r ON r.case_id=c.case_id ORDER BY c.case_id;",
+    "hint": "JULIANDAY 차이는 일 단위입니다. 1440을 곱해 분으로 바꿉니다."
+  },
+  {
+    "id": 42,
+    "title": "미응답 대기 분",
+    "task": "미응답 문의를 12월 7일 정오까지 달력상 대기 분 waiting_minutes로 계산해 큰 순으로 조회하세요.",
+    "query": "SELECT c.case_id,ROUND((JULIANDAY('2026-12-07 12:00:00')-JULIANDAY(c.opened_at))*1440,1) AS waiting_minutes FROM cases c WHERE NOT EXISTS (SELECT 1 FROM activities a WHERE a.case_id=c.case_id AND a.actor='agent' AND a.visibility='public') ORDER BY waiting_minutes DESC,c.case_id;",
+    "hint": "현재 시각 대신 고정 기준 시각을 사용합니다."
+  },
+  {
+    "id": 43,
+    "title": "활동 순번",
+    "task": "문의별로 활동 시각, ID 순으로 순번 rn을 붙여 case_id,activity_id,rn을 출력하세요.",
+    "query": "SELECT case_id,activity_id,ROW_NUMBER() OVER(PARTITION BY case_id ORDER BY happened_at,activity_id) AS rn FROM activities ORDER BY case_id,rn;",
+    "hint": "PARTITION BY마다 순번을 새로 시작합니다."
+  },
+  {
+    "id": 44,
+    "title": "최근 활동",
+    "task": "문의별 가장 최근 활동 ID와 시각을 구하세요. 동률은 큰 activity_id를 택합니다.",
+    "query": "WITH r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY case_id ORDER BY happened_at DESC,activity_id DESC) AS rn FROM activities) SELECT case_id,activity_id,happened_at FROM r WHERE rn=1 ORDER BY case_id;",
+    "hint": "WITH로 순번 계산과 순번 필터를 나눕니다."
+  },
+  {
+    "id": 45,
+    "title": "직전 팀",
+    "task": "담당 이력의 case_id,event_id,team과 previous_team을 보여주세요.",
+    "query": "SELECT case_id,event_id,team,LAG(team) OVER(PARTITION BY case_id ORDER BY started_at,event_id) AS previous_team FROM handoffs ORDER BY case_id,started_at,event_id;",
+    "hint": "LAG는 같은 문의의 이전 행 값입니다."
+  },
+  {
+    "id": 46,
+    "title": "다음 시각",
+    "task": "담당 이력의 case_id,event_id,team,started_at과 next_start를 구하세요.",
+    "query": "SELECT case_id,event_id,team,started_at,LEAD(started_at) OVER(PARTITION BY case_id ORDER BY started_at,event_id) AS next_start FROM handoffs ORDER BY case_id,started_at,event_id;",
+    "hint": "LEAD는 다음 행입니다. 마지막은 NULL입니다."
+  },
+  {
+    "id": 47,
+    "title": "구간 체류 분",
+    "task": "정오까지 담당 이력별 체류 분 minutes를 구하세요. case_id,event_id,team도 보여주세요.",
+    "query": "WITH h AS (SELECT *,LEAD(started_at) OVER(PARTITION BY case_id ORDER BY started_at,event_id) AS next_start FROM handoffs) SELECT case_id,event_id,team,ROUND((JULIANDAY(COALESCE(next_start,'2026-12-07 12:00:00'))-JULIANDAY(started_at))*1440,1) AS minutes FROM h ORDER BY case_id,event_id;",
+    "hint": "마지막 미종료 구간의 끝은 고정 기준 시각입니다."
+  },
+  {
+    "id": 48,
+    "title": "왕복 이관",
+    "task": "현재 팀이 두 구간 전과 같고 직전과 다른 이력의 문의 ID와 이벤트 ID를 찾으세요.",
+    "query": "WITH h AS (SELECT *,LAG(team) OVER(PARTITION BY case_id ORDER BY started_at,event_id) AS prev,LAG(team,2) OVER(PARTITION BY case_id ORDER BY started_at,event_id) AS prev2 FROM handoffs) SELECT case_id,event_id FROM h WHERE team=prev2 AND team<>prev ORDER BY case_id,event_id;",
+    "hint": "A-B-A 순서를 두 이전 값으로 비교합니다."
+  },
+  {
+    "id": 49,
+    "title": "누적 접수",
+    "task": "날짜 day별 건수 n과 누적 건수 cumulative를 구하세요.",
+    "query": "WITH d AS (SELECT DATE(opened_at) AS day,COUNT(*) AS n FROM cases GROUP BY DATE(opened_at)) SELECT day,n,SUM(n) OVER(ORDER BY day ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative FROM d ORDER BY day;",
+    "hint": "집계한 날짜 표에 윈도 SUM을 적용합니다."
+  },
+  {
+    "id": 50,
+    "title": "법인별 최장 미응답",
+    "task": "법인별 가장 먼저 접수된 미응답 한 건의 market,case_id,opened_at을 구하세요.",
+    "query": "WITH w AS (SELECT d.market,c.case_id,c.opened_at FROM cases c JOIN customers u ON u.customer_id=c.customer_id JOIN dealers d ON d.dealer_id=u.dealer_id WHERE NOT EXISTS (SELECT 1 FROM activities a WHERE a.case_id=c.case_id AND a.actor='agent' AND a.visibility='public')), r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY market ORDER BY opened_at,case_id) AS rn FROM w) SELECT market,case_id,opened_at FROM r WHERE rn=1 ORDER BY market;",
+    "hint": "미응답 목록에 법인별 순번을 붙입니다."
+  },
+  {
+    "id": 51,
+    "title": "이메일 중복 후보",
+    "task": "정규화 이메일을 두 고객 이상이 사용하는 경우 이메일과 customer_count를 구하세요.",
+    "query": "SELECT LOWER(TRIM(email)) AS normalized_email,COUNT(*) AS customer_count FROM customers WHERE email IS NOT NULL GROUP BY LOWER(TRIM(email)) HAVING COUNT(*)>1 ORDER BY normalized_email;",
+    "hint": "동일 이메일만으로 같은 사람이라고 확정하지 않습니다."
+  },
+  {
+    "id": 52,
+    "title": "고객 쌍 만들기",
+    "task": "정규화 이메일이 같은 고객 쌍 a_id,b_id를 역순이나 자기 자신 없이 구하세요.",
+    "query": "SELECT a.customer_id AS a_id,b.customer_id AS b_id FROM customers a JOIN customers b ON LOWER(TRIM(a.email))=LOWER(TRIM(b.email)) AND a.customer_id<b.customer_id ORDER BY a_id,b_id;",
+    "hint": "자기 조인에 a ID가 b ID보다 작다는 조건을 둡니다."
+  },
+  {
+    "id": 53,
+    "title": "CRM 초과 예약",
+    "task": "booked CRM 예약 중 원본에 없는 예약 ID를 찾으세요.",
+    "query": "SELECT r.reservation_id FROM reservations r WHERE r.status='booked' AND NOT EXISTS (SELECT 1 FROM dealer_snapshot d WHERE d.reservation_id=r.reservation_id) ORDER BY r.reservation_id;",
+    "hint": "cancelled R4를 먼저 제외합니다."
+  },
+  {
+    "id": 54,
+    "title": "CRM 누락 예약",
+    "task": "원본에 있지만 booked CRM에 없는 예약 ID를 찾으세요.",
+    "query": "SELECT d.reservation_id FROM dealer_snapshot d WHERE NOT EXISTS (SELECT 1 FROM reservations r WHERE r.reservation_id=d.reservation_id AND r.status='booked') ORDER BY d.reservation_id;",
+    "hint": "대조 방향을 바꾸어야 누락을 찾을 수 있습니다."
+  },
+  {
+    "id": 55,
+    "title": "시간 불일치",
+    "task": "동일 예약 ID의 booked CRM 시각 crm_time과 원본 시각 dealer_time이 다른 행을 찾으세요.",
+    "query": "SELECT r.reservation_id,r.scheduled_at AS crm_time,d.scheduled_at AS dealer_time FROM reservations r JOIN dealer_snapshot d ON d.reservation_id=r.reservation_id WHERE r.status='booked' AND r.scheduled_at<>d.scheduled_at ORDER BY r.reservation_id;",
+    "hint": "연결할 키와 비교할 값을 구별합니다."
+  },
+  {
+    "id": 56,
+    "title": "총건수의 함정",
+    "task": "booked CRM 수 crm_count와 원본 수 dealer_count를 한 줄로 보여주고 앞 문제의 오류와 함께 설명하세요.",
+    "query": "SELECT (SELECT COUNT(*) FROM reservations WHERE status='booked') AS crm_count,(SELECT COUNT(*) FROM dealer_snapshot) AS dealer_count;",
+    "hint": "초과와 누락이 하나씩 있으면 총건수는 같습니다."
+  },
+  {
+    "id": 57,
+    "title": "여러 예약 고객",
+    "task": "booked가 두 건 이상인 고객 ID와 booked_count를 구하세요.",
+    "query": "SELECT customer_id,COUNT(*) AS booked_count FROM reservations WHERE status='booked' GROUP BY customer_id HAVING COUNT(*)>1 ORDER BY customer_id;",
+    "hint": "예약 여러 건은 검토 후보입니다. 원본으로 사실을 확인합니다."
+  },
+  {
+    "id": 58,
+    "title": "연락 가능 예약",
+    "task": "원본 예약 중 이메일과 동의 1을 가진 고객의 예약 ID, 고객 ID, 예정 시각을 구하세요.",
+    "query": "SELECT d.reservation_id,c.customer_id,d.scheduled_at FROM dealer_snapshot d JOIN customers c ON c.customer_id=d.customer_id WHERE c.consent=1 AND c.email IS NOT NULL AND TRIM(c.email)<>'' ORDER BY d.reservation_id;",
+    "hint": "안내 기준은 가상 정책입니다."
+  },
+  {
+    "id": 59,
+    "title": "제외 사유",
+    "task": "고객별 reason을 unknown_consent,denied,missing_email,eligible 우선순위로 만드세요.",
+    "query": "SELECT customer_id,CASE WHEN consent IS NULL THEN 'unknown_consent' WHEN consent=0 THEN 'denied' WHEN email IS NULL OR TRIM(email)='' THEN 'missing_email' ELSE 'eligible' END AS reason FROM customers ORDER BY customer_id;",
+    "hint": "CASE는 앞에서 만족한 조건의 결과를 적용합니다."
+  },
+  {
+    "id": 60,
+    "title": "검수 보고서",
+    "task": "모든 유효 예약 ID를 모아 result를 crm_only,dealer_only,time_mismatch,match로 분류하세요.",
+    "query": "WITH crm AS (SELECT * FROM reservations WHERE status='booked'), keys AS (SELECT reservation_id FROM crm UNION SELECT reservation_id FROM dealer_snapshot) SELECT k.reservation_id,CASE WHEN d.reservation_id IS NULL THEN 'crm_only' WHEN r.reservation_id IS NULL THEN 'dealer_only' WHEN r.scheduled_at<>d.scheduled_at THEN 'time_mismatch' ELSE 'match' END AS result FROM keys k LEFT JOIN crm r ON r.reservation_id=k.reservation_id LEFT JOIN dealer_snapshot d ON d.reservation_id=k.reservation_id ORDER BY k.reservation_id;",
+    "hint": "양쪽 키 합집합을 기준으로 LEFT JOIN합니다."
+  },
+  {
+    "id": 61,
+    "title": "영업일 분수",
+    "task": "달력의 각 day별 open_minutes를 소수 한 자리로 구하세요.",
+    "query": "SELECT day,ROUND((JULIANDAY(ends_at)-JULIANDAY(starts_at))*1440,1) AS open_minutes FROM business_calendar ORDER BY day;",
+    "hint": "하나의 달력 행은 열린 영업 구간입니다."
+  },
+  {
+    "id": 62,
+    "title": "겹치는 구간",
+    "task": "C01 접수부터 첫 공개 답변까지 영업일과 겹치는 구간의 day,overlap_start,overlap_end를 구하세요.",
+    "query": "WITH r AS (SELECT case_id,MIN(happened_at) AS t FROM activities WHERE actor='agent' AND visibility='public' GROUP BY case_id) SELECT b.day,MAX(c.opened_at,b.starts_at) AS overlap_start,MIN(r.t,b.ends_at) AS overlap_end FROM cases c JOIN r ON r.case_id=c.case_id JOIN business_calendar b ON b.ends_at>c.opened_at AND b.starts_at<r.t WHERE c.case_id='C01' ORDER BY b.day;",
+    "hint": "SQLite 두 인자 MAX는 늦은 시작, MIN은 이른 끝을 고릅니다."
+  },
+  {
+    "id": 63,
+    "title": "C01 영업시간",
+    "task": "C01의 겹치는 영업 구간을 합해 business_minutes를 구하세요.",
+    "query": "WITH r AS (SELECT case_id,MIN(happened_at) AS t FROM activities WHERE actor='agent' AND visibility='public' GROUP BY case_id) SELECT c.case_id,ROUND(SUM((JULIANDAY(MIN(r.t,b.ends_at))-JULIANDAY(MAX(c.opened_at,b.starts_at)))*1440),1) AS business_minutes FROM cases c JOIN r ON r.case_id=c.case_id JOIN business_calendar b ON b.ends_at>c.opened_at AND b.starts_at<r.t WHERE c.case_id='C01' GROUP BY c.case_id;",
+    "hint": "금요일 10분과 월요일 10분을 먼저 손으로 더하세요."
+  },
+  {
+    "id": 64,
+    "title": "답변별 영업시간",
+    "task": "공개 답변이 있는 문의마다 business_minutes를 구하세요. 교집합이 없으면 0입니다.",
+    "query": "WITH r AS (SELECT case_id,MIN(happened_at) AS t FROM activities WHERE actor='agent' AND visibility='public' GROUP BY case_id) SELECT c.case_id,ROUND(COALESCE(SUM((JULIANDAY(MIN(r.t,b.ends_at))-JULIANDAY(MAX(c.opened_at,b.starts_at)))*1440),0),1) AS business_minutes FROM cases c JOIN r ON r.case_id=c.case_id LEFT JOIN business_calendar b ON b.ends_at>c.opened_at AND b.starts_at<r.t GROUP BY c.case_id ORDER BY c.case_id;",
+    "hint": "이 데이터의 달력이 전체 문의 구간을 포함한다는 전제입니다."
+  },
+  {
+    "id": 65,
+    "title": "미응답 영업시간",
+    "task": "미응답 문의를 정오까지 영업시간으로 구해 waiting_minutes 내림차순으로 보여주세요.",
+    "query": "SELECT c.case_id,ROUND(COALESCE(SUM((JULIANDAY(MIN('2026-12-07 12:00:00',b.ends_at))-JULIANDAY(MAX(c.opened_at,b.starts_at)))*1440),0),1) AS waiting_minutes FROM cases c LEFT JOIN business_calendar b ON b.ends_at>c.opened_at AND b.starts_at<'2026-12-07 12:00:00' WHERE NOT EXISTS (SELECT 1 FROM activities a WHERE a.case_id=c.case_id AND a.actor='agent' AND a.visibility='public') GROUP BY c.case_id ORDER BY waiting_minutes DESC,c.case_id;",
+    "hint": "미응답 문의의 계산 끝을 정오로 고정합니다."
+  },
+  {
+    "id": 66,
+    "title": "처리 우선 목록",
+    "task": "미응답 영업시간이 가상 목표 90분을 초과한 문의와 minutes를 큰 순으로 구하세요.",
+    "query": "WITH w AS (SELECT c.case_id,ROUND(COALESCE(SUM((JULIANDAY(MIN('2026-12-07 12:00:00',b.ends_at))-JULIANDAY(MAX(c.opened_at,b.starts_at)))*1440),0),1) AS minutes FROM cases c LEFT JOIN business_calendar b ON b.ends_at>c.opened_at AND b.starts_at<'2026-12-07 12:00:00' WHERE NOT EXISTS (SELECT 1 FROM activities a WHERE a.case_id=c.case_id AND a.actor='agent' AND a.visibility='public') GROUP BY c.case_id) SELECT case_id,minutes FROM w WHERE minutes>90 ORDER BY minutes DESC,case_id;",
+    "hint": "초과와 이상은 경계값 90에서 달라집니다."
+  },
+  {
+    "id": 67,
+    "title": "팀별 체류 합계",
+    "task": "정오까지 팀별 달력상 total_minutes를 합해 큰 순서로 보여주세요.",
+    "query": "WITH h AS (SELECT *,LEAD(started_at) OVER(PARTITION BY case_id ORDER BY started_at,event_id) AS next_start FROM handoffs) SELECT team,ROUND(SUM((JULIANDAY(COALESCE(next_start,'2026-12-07 12:00:00'))-JULIANDAY(started_at))*1440),1) AS total_minutes FROM h GROUP BY team ORDER BY total_minutes DESC,team;",
+    "hint": "같은 팀에 돌아온 경우도 모든 구간을 합합니다."
+  },
+  {
+    "id": 68,
+    "title": "중복 입력 반례",
+    "task": "M02를 한 번 더 합친 활동에서 첫 공개 답변을 다시 구하세요.",
+    "query": "WITH duplicated AS (SELECT * FROM activities UNION ALL SELECT * FROM activities WHERE activity_id='M02') SELECT case_id,MIN(happened_at) AS first_reply FROM duplicated WHERE actor='agent' AND visibility='public' GROUP BY case_id ORDER BY case_id;",
+    "hint": "UNION ALL은 중복을 유지합니다. MIN이 받는 영향을 설명하세요."
+  },
+  {
+    "id": 69,
+    "title": "일본만 정정",
+    "task": "원본에 없는 일본 booked 예약만 뺀 가상 변경안을 예약 ID, 고객 ID, 시각으로 보여주세요.",
+    "query": "SELECT r.reservation_id,r.customer_id,r.scheduled_at FROM reservations r JOIN customers c ON c.customer_id=r.customer_id JOIN dealers d ON d.dealer_id=c.dealer_id WHERE r.status='booked' AND (d.market<>'JP' OR EXISTS (SELECT 1 FROM dealer_snapshot s WHERE s.reservation_id=r.reservation_id)) ORDER BY r.reservation_id;",
+    "hint": "법인 조건과 원본 존재 조건을 괄호로 묶습니다."
+  },
+  {
+    "id": 70,
+    "title": "종합 검사",
+    "task": "69번 변경안과 원본 사이에 남은 시간 불일치를 예약 ID,candidate_time,source_time으로 찾아 설명하세요.",
+    "query": "WITH candidate AS (SELECT r.* FROM reservations r JOIN customers c ON c.customer_id=r.customer_id JOIN dealers d ON d.dealer_id=c.dealer_id WHERE r.status='booked' AND (d.market<>'JP' OR EXISTS (SELECT 1 FROM dealer_snapshot s WHERE s.reservation_id=r.reservation_id))) SELECT c.reservation_id,c.scheduled_at AS candidate_time,s.scheduled_at AS source_time FROM candidate c JOIN dealer_snapshot s ON s.reservation_id=c.reservation_id WHERE c.scheduled_at<>s.scheduled_at ORDER BY c.reservation_id;",
+    "hint": "일본 R1 정정과 인도네시아 시간 일치는 각각 확인합니다."
+  }
+]

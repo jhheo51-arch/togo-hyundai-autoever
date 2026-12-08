@@ -1,0 +1,6 @@
+reservation_id,result
+R1,crm_only
+R2,match
+R3,time_mismatch
+R5,match
+R6,dealer_only

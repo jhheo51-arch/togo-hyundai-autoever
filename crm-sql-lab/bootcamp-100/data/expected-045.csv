@@ -1,0 +1,5 @@
+case_id,event_id,team,previous_team
+C01,H1,Sales,NULL
+C01,H2,Support,Sales
+C01,H3,Sales,Support
+C02,H4,Support,NULL

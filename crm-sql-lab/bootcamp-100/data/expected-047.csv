@@ -1,0 +1,5 @@
+case_id,event_id,team,minutes
+C01,H1,Sales,60.0
+C01,H2,Support,60.0
+C01,H3,Sales,60.0
+C02,H4,Support,180.0
