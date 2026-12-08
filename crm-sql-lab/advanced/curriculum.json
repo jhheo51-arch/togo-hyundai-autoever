@@ -1,0 +1,386 @@
+[
+  {
+    "id": "A01",
+    "title": "업무 요청 인터뷰",
+    "module": 1,
+    "moduleTitle": "요청을 개발 명세로 바꾸기",
+    "job": "요구사항 분석",
+    "input": "고객 A가 오전 예약을 취소하고 오후에 다시 예약했다는 가상 요청",
+    "output": "advanced/submissions/A01/요구사항.md",
+    "steps": [
+      "고객이 원하는 행동과 운영자가 원하는 행동을 각각 적습니다.",
+      "예약 번호와 고객 번호 중 무엇으로 대조할지 이유를 씁니다.",
+      "딜러 원본의 조회 시각, 범위, 완전성을 질문으로 적고 가정을 표시합니다."
+    ],
+    "done": "핵심 행동 1개, 제외 범위, 확인할 질문, 가정을 구분하고 취소와 재예약을 같은 예약으로 합치지 않습니다.",
+    "source": "modules/01.md"
+  },
+  {
+    "id": "A02",
+    "title": "인수 조건 만들기",
+    "module": 1,
+    "moduleTitle": "요청을 개발 명세로 바꾸기",
+    "job": "요구사항 분석",
+    "input": "R1 취소 누락, R2 정상 재예약, R3 시간 차이",
+    "output": "advanced/submissions/A02/인수조건.md",
+    "steps": [
+      "각 상황의 입력과 예상 결과를 표로 씁니다.",
+      "정상과 보류와 오류를 어떤 조건으로 구분할지 정합니다.",
+      "원본이 불완전하면 자동 수정하지 않는 조건을 넣습니다."
+    ],
+    "done": "R1은 불일치 후보, R2는 보존, 원본 불완전은 검증 불가라는 세 조건이 서로 충돌하지 않습니다.",
+    "source": "modules/01.md"
+  },
+  {
+    "id": "A03",
+    "title": "변경 요청 다루기",
+    "module": 1,
+    "moduleTitle": "요청을 개발 명세로 바꾸기",
+    "job": "요구사항 분석",
+    "input": "일본만 수정하라는 요청 뒤 한국도 함께 수정해 달라는 추가 요청",
+    "output": "advanced/submissions/A03/변경결정.md",
+    "steps": [
+      "처음 합의한 범위를 적습니다.",
+      "새 요청이 데이터와 테스트에 주는 영향을 씁니다.",
+      "이번 버전에 넣는 것과 다음 버전에 넣는 것을 이유와 함께 결정합니다."
+    ],
+    "done": "변경 전후 요구사항을 확인할 수 있고 범위 변경 시 재검사할 항목을 설명합니다.",
+    "source": "modules/01.md"
+  },
+  {
+    "id": "A04",
+    "title": "입력 계약과 중간 저장",
+    "module": 2,
+    "moduleTitle": "데이터 품질과 SQL 검수",
+    "job": "고객 데이터 관리와 분석",
+    "input": "bootcamp-100/data/setup.sql의 가상 예약 자료",
+    "output": "advanced/submissions/A04/데이터사전.md",
+    "steps": [
+      "원본 파일을 읽는 단계와 검증된 표에 넣는 단계를 나눕니다.",
+      "예약 ID, 고객 ID, UTC 시각, 법인, 추출 시각, 완전성 표시를 정의합니다.",
+      "ID 중복과 필수값 누락을 정식 예약 표에 넣기 전에 검사합니다."
+    ],
+    "done": "중복을 마지막 한 행으로 덮어쓰지 않고 오류 행 번호와 이유를 남깁니다.",
+    "source": "modules/02.md"
+  },
+  {
+    "id": "A05",
+    "title": "양방향 대조",
+    "module": 2,
+    "moduleTitle": "데이터 품질과 SQL 검수",
+    "job": "고객 데이터 관리와 분석",
+    "input": "R1,R2,R3,R5와 R2,R3,R5,R6의 두 목록",
+    "output": "advanced/submissions/A05/reconcile.sql",
+    "steps": [
+      "두 목록의 ID 합집합을 먼저 조회합니다.",
+      "한쪽에만 있는 기록과 시각 및 고객 연결 차이를 분리합니다.",
+      "NULL 시각을 정상 일치로 처리하지 않고 검증 불가로 표시합니다."
+    ],
+    "done": "전체 키 5개를 잃지 않고 R1,R6,R3의 다른 원인을 설명합니다. 새 오류는 별도 사례로 검증합니다.",
+    "source": "modules/02.md"
+  },
+  {
+    "id": "A06",
+    "title": "반례와 조회 계획",
+    "module": 2,
+    "moduleTitle": "데이터 품질과 SQL 검수",
+    "job": "고객 데이터 관리와 분석",
+    "input": "시간대가 다른 동일 순간, 원본 일부 누락, 중복 ID",
+    "output": "advanced/submissions/A06/반례검사.md",
+    "steps": [
+      "fixtures.json의 기대 결과를 먼저 읽고 손으로 예상합니다.",
+      "각 반례를 독립 DB에서 적용하고 원본은 보존합니다.",
+      "EXPLAIN QUERY PLAN으로 키 조회 경로를 보고 인덱스 전후를 비교합니다."
+    ],
+    "done": "반례 전부의 실제 결과를 기록하고 속도 개선은 측정한 행 수와 환경이 있을 때만 주장합니다.",
+    "source": "modules/02.md"
+  },
+  {
+    "id": "A07",
+    "title": "교육용 객체 만들기",
+    "module": 3,
+    "moduleTitle": "Salesforce 데이터 구조와 권한",
+    "job": "CRM 시스템 개발과 운영",
+    "input": "프로젝트 P2의 객체 사전",
+    "output": "advanced/submissions/A07/객체설계.md",
+    "steps": [
+      "기존 운영 객체와 구별되는 Lab 접두어를 사용합니다.",
+      "Setup의 Object Manager에서 객체, 필드, 관계를 차례로 만듭니다.",
+      "예약 외부키에 Unique와 External ID 설정을 검토하고 실제 중복 저장을 시험합니다."
+    ],
+    "done": "필드 API 이름과 자료형이 사전에 일치하며 중복 키의 저장 실패를 기록합니다.",
+    "source": "modules/03.md"
+  },
+  {
+    "id": "A08",
+    "title": "역할별 권한",
+    "module": 3,
+    "moduleTitle": "Salesforce 데이터 구조와 권한",
+    "job": "CRM 시스템 개발과 운영",
+    "input": "열람자와 처리 담당자 역할",
+    "output": "advanced/submissions/A08/권한표.md",
+    "steps": [
+      "객체 조회, 수정, 필드 접근, Apex 클래스 실행 권한을 표로 나눕니다.",
+      "Permission Set을 만들어 역할별로 배정합니다.",
+      "공유 범위와 객체 및 필드 권한은 별개라는 점을 시험 항목으로 씁니다."
+    ],
+    "done": "열람자는 결과를 읽고 확정 작업은 거부됩니다. 버튼을 숨기는 것만으로 통과 처리하지 않습니다.",
+    "source": "modules/03.md"
+  },
+  {
+    "id": "A09",
+    "title": "권한 제한 사용자 시험",
+    "module": 3,
+    "moduleTitle": "Salesforce 데이터 구조와 권한",
+    "job": "CRM 시스템 개발과 운영",
+    "input": "개발 조직에서 가능한 추가 사용자 또는 테스트 사용자",
+    "output": "advanced/submissions/A09/권한검증.md",
+    "steps": [
+      "보유 라이선스와 생성 가능한 사용자를 먼저 확인합니다.",
+      "권한이 낮은 사용자로 조회와 확정을 각각 시도합니다.",
+      "접근 거부와 정상 결과를 같은 성공 메시지로 처리하지 않습니다."
+    ],
+    "done": "실제 다른 권한의 사용자 결과가 있어야 통과합니다. 라이선스가 부족하면 미검증으로 남기고 대체 개발 조직을 준비합니다.",
+    "source": "modules/03.md"
+  },
+  {
+    "id": "A10",
+    "title": "판단 기능 분리",
+    "module": 4,
+    "moduleTitle": "Apex 서비스와 테스트",
+    "job": "Salesforce 기능 개발",
+    "input": "P1의 대조 규칙",
+    "output": "advanced/submissions/A10/LabReconcileService.cls",
+    "steps": [
+      "입력 DTO, 비교 기능, 저장 기능의 역할을 나눕니다.",
+      "먼저 두 기록을 받아 판정만 돌려주는 메서드를 만듭니다.",
+      "조회와 저장을 반복문 밖으로 옮기고 사용자 모드를 명시합니다."
+    ],
+    "done": "DB 저장 없이 정상, 누락, 시간 차이, 검증 불가를 단위 테스트로 재현합니다.",
+    "source": "modules/04.md"
+  },
+  {
+    "id": "A11",
+    "title": "중복 실행과 오래된 검토",
+    "module": 4,
+    "moduleTitle": "Apex 서비스와 테스트",
+    "job": "Salesforce 기능 개발",
+    "input": "같은 runKey를 두 번 보내거나 검토 뒤 원본을 바꾼 상황",
+    "output": "advanced/submissions/A11/재실행검증.md",
+    "steps": [
+      "실행 키를 저장하고 Unique 제약으로 중복 생성도 막습니다.",
+      "검토할 때의 버전과 확정할 때 버전을 비교합니다.",
+      "동시에 들어온 요청의 충돌을 어떻게 처리할지 적고 별도 시험합니다."
+    ],
+    "done": "순차 재실행은 중복 0건이며 원본 변경 뒤 확정은 거부됩니다. 동시성 시험 여부를 따로 적습니다.",
+    "source": "modules/04.md"
+  },
+  {
+    "id": "A12",
+    "title": "성공 외의 테스트",
+    "module": 4,
+    "moduleTitle": "Apex 서비스와 테스트",
+    "job": "Salesforce 기능 개발",
+    "input": "빈 목록, 1건, 200건, 저장 실패, 권한 부족",
+    "output": "advanced/submissions/A12/LabReconcileServiceTest.cls",
+    "steps": [
+      "각 입력의 기대 결과를 테스트 표에 먼저 적습니다.",
+      "테스트 전용 자료를 생성하고 assert로 결과와 생성 건수를 비교합니다.",
+      "예외를 삼키지 않고 실패 이유와 롤백 범위를 확인합니다."
+    ],
+    "done": "필요한 테스트가 모두 통과하고 200건을 실서비스 성능 보장으로 표현하지 않습니다.",
+    "source": "modules/04.md"
+  },
+  {
+    "id": "A13",
+    "title": "JSON 계약 읽기",
+    "module": 5,
+    "moduleTitle": "외부 데이터 연동과 재처리",
+    "job": "인터페이스 개발",
+    "input": "fixtures.json의 batchId, complete, capturedAt, records",
+    "output": "advanced/submissions/A13/연동계약.md",
+    "steps": [
+      "JSON의 객체, 배열, 문자열, true/false를 예제에서 표시합니다.",
+      "필수 필드와 오류 응답을 정의합니다.",
+      "페이지가 나뉘는 경우 마지막 페이지 확인 전 complete로 만들지 않습니다."
+    ],
+    "done": "빈 정상 목록과 응답 실패와 불완전 목록을 서로 다른 상태로 설명합니다.",
+    "source": "modules/05.md"
+  },
+  {
+    "id": "A14",
+    "title": "Callout을 Mock으로 시험",
+    "module": 5,
+    "moduleTitle": "외부 데이터 연동과 재처리",
+    "job": "인터페이스 개발",
+    "input": "정상, HTTP 500, 잘못된 JSON, 시간초과 가상 응답",
+    "output": "advanced/submissions/A14/LabDealerClientTest.cls",
+    "steps": [
+      "먼저 HttpCalloutMock으로 각 응답을 만듭니다.",
+      "파싱과 데이터 검증에 성공한 경우에만 비교 서비스를 호출합니다.",
+      "실제 연결은 별도 교육용 HTTPS 엔드포인트와 Named Credential로 추가합니다."
+    ],
+    "done": "Mock 결과와 실제 HTTP 연결 결과를 구분합니다. Mock만 통과했다면 실제 연동 완료라고 쓰지 않습니다.",
+    "source": "modules/05.md"
+  },
+  {
+    "id": "A15",
+    "title": "재시도와 격리",
+    "module": 5,
+    "moduleTitle": "외부 데이터 연동과 재처리",
+    "job": "인터페이스 개발",
+    "input": "같은 batchId 재전송과 회복하지 않는 실패",
+    "output": "advanced/submissions/A15/재처리절차.md",
+    "steps": [
+      "임시 실패와 입력 오류의 재시도 가능 여부를 구분합니다.",
+      "재시도 횟수 상한과 실패 보관 위치를 가상 정책으로 정합니다.",
+      "상한 뒤에는 담당자가 원인 확인 후 재처리하는 흐름을 만듭니다."
+    ],
+    "done": "무한 재시도가 없고 같은 배치를 다시 받아도 중복 결과가 생기지 않습니다.",
+    "source": "modules/05.md"
+  },
+  {
+    "id": "A16",
+    "title": "화면과 상태 설계",
+    "module": 6,
+    "moduleTitle": "운영자가 사용하는 화면",
+    "job": "CRM 사용자 기능 개발",
+    "input": "운영자 검수 요청",
+    "output": "advanced/submissions/A16/화면설계.md",
+    "steps": [
+      "처음 화면, 로딩, 빈 결과, 오류, 정상 결과를 각각 그립니다.",
+      "안내 문구에 다음에 할 행동을 적습니다.",
+      "화면의 확정 버튼이 호출할 서버 권한과 버전 검사를 연결합니다."
+    ],
+    "done": "오류나 미검증 상태를 정상 0건으로 표시하지 않습니다.",
+    "source": "modules/06.md"
+  },
+  {
+    "id": "A17",
+    "title": "Flow에서 LWC로 확장",
+    "module": 6,
+    "moduleTitle": "운영자가 사용하는 화면",
+    "job": "CRM 사용자 기능 개발",
+    "input": "처음 한 건의 검토 흐름",
+    "output": "advanced/submissions/A17/화면검증.md",
+    "steps": [
+      "처음에는 Screen Flow나 기본 목록 화면으로 조회와 상세 확인을 완성합니다.",
+      "HTML 요소와 JavaScript 변수 및 이벤트를 작은 예제로 익힙니다.",
+      "그 뒤 LWC에서 목록과 선택 상세를 연결하고 서버 메서드를 호출합니다."
+    ],
+    "done": "학습자가 사용한 화면 기술을 설명하고, 실제 서버 결과와 화면의 판정이 같습니다.",
+    "source": "modules/06.md"
+  },
+  {
+    "id": "A18",
+    "title": "사용성 검사",
+    "module": 6,
+    "moduleTitle": "운영자가 사용하는 화면",
+    "job": "CRM 사용자 기능 개발",
+    "input": "정상, 보류, 권한 없음, 긴 오류 메시지",
+    "output": "advanced/submissions/A18/사용성검증.md",
+    "steps": [
+      "키보드만으로 목록 선택과 상세 열기 및 저장을 합니다.",
+      "좁은 화면에서 표와 버튼이 잘리지 않는지 봅니다.",
+      "저장 중 두 번 누르기와 실패 후 재시도를 시험합니다."
+    ],
+    "done": "중복 요청으로 중복 저장되지 않고 결과와 근거를 파일로 내보낼 수 있습니다.",
+    "source": "modules/06.md"
+  },
+  {
+    "id": "A19",
+    "title": "소스 관리",
+    "module": 7,
+    "moduleTitle": "변경 관리와 배포 연습",
+    "job": "CRM 개발 변경과 운영",
+    "input": "본인이 작성한 객체, 클래스, 화면",
+    "output": "advanced/submissions/A19/변경요청.md",
+    "steps": [
+      "VS Code와 Salesforce CLI를 준비하고 버전을 기록합니다.",
+      "고유한 교육용 alias로 연결하고 대상 조직을 확인합니다.",
+      "메타데이터와 코드만 Git에 넣고 인증 폴더 및 실제 데이터를 제외합니다."
+    ],
+    "done": "변경 목록에 다른 프로젝트와 인증정보가 없고 새 환경 설치에 필요한 파일이 있습니다.",
+    "source": "modules/07.md"
+  },
+  {
+    "id": "A20",
+    "title": "배포 검증",
+    "module": 7,
+    "moduleTitle": "변경 관리와 배포 연습",
+    "job": "CRM 개발 변경과 운영",
+    "input": "별도 교육용 조직 또는 본인 연습 조직",
+    "output": "advanced/submissions/A20/배포기록.md",
+    "steps": [
+      "배포 대상과 의존 객체를 점검합니다.",
+      "대상 조직에 테스트를 포함한 검증과 배포를 실행합니다.",
+      "배포 후 낮은 권한의 조회와 핵심 기능을 다시 확인합니다."
+    ],
+    "done": "명령, 대상 alias, 실행 시각, 테스트 결과와 배포 후 확인을 남깁니다. 별도 환경이 없으면 동일 조직 연습으로 표시합니다.",
+    "source": "modules/07.md"
+  },
+  {
+    "id": "A21",
+    "title": "복구 연습",
+    "module": 7,
+    "moduleTitle": "변경 관리와 배포 연습",
+    "job": "CRM 개발 변경과 운영",
+    "input": "실패하는 변경과 기존 정상 버전",
+    "output": "advanced/submissions/A21/복구기록.md",
+    "steps": [
+      "직전 정상 커밋과 데이터 백업 범위를 기록합니다.",
+      "설정 복구와 데이터 복구를 구별합니다.",
+      "가상 오류를 만든 뒤 이전 버전으로 돌아가 핵심 검사를 다시 실행합니다."
+    ],
+    "done": "코드 복구만으로 데이터가 자동 복구된다고 가정하지 않고 실제 확인 범위를 남깁니다.",
+    "source": "modules/07.md"
+  },
+  {
+    "id": "A22",
+    "title": "운영 지표와 경보",
+    "module": 8,
+    "moduleTitle": "장애 대응과 인수인계",
+    "job": "CRM 시스템 운영",
+    "input": "정상과 실패 및 검증 불가 실행 이력",
+    "output": "advanced/submissions/A22/운영점검.md",
+    "steps": [
+      "최근 실행 시각, 실패 건수, 미처리 건수의 분모와 기간을 정의합니다.",
+      "원본이 오래된 경우를 따로 표시합니다.",
+      "누가 어떤 상황에 어떤 기록을 확인할지 정합니다."
+    ],
+    "done": "자료 없음이 정상 0건으로 표현되지 않고 실패와 불일치가 구분됩니다.",
+    "source": "modules/08.md"
+  },
+  {
+    "id": "A23",
+    "title": "장애 대응 모의훈련",
+    "module": 8,
+    "moduleTitle": "장애 대응과 인수인계",
+    "job": "CRM 시스템 운영",
+    "input": "fixtures.json에서 처음 보는 오류 사례 하나",
+    "output": "advanced/submissions/A23/장애기록.md",
+    "steps": [
+      "증상과 영향 범위를 먼저 적습니다.",
+      "추측과 로그로 확인한 사실을 구분합니다.",
+      "재현, 수정, 반례 테스트, 복구 확인을 순서대로 기록합니다."
+    ],
+    "done": "오류를 재현할 입력과 수정 전후 증거가 있고 다른 정상 사례를 망가뜨리지 않습니다.",
+    "source": "modules/08.md"
+  },
+  {
+    "id": "A24",
+    "title": "동료에게 넘기기",
+    "module": 8,
+    "moduleTitle": "장애 대응과 인수인계",
+    "job": "CRM 시스템 운영",
+    "input": "설치하지 않은 다른 개발자 역할의 검토자",
+    "output": "advanced/submissions/A24/인수인계.md",
+    "steps": [
+      "README만 읽고 설치 및 실행할 수 있는지 확인받습니다.",
+      "요구사항, 구조, 권한, 실행, 복구, 미검증 범위를 연결합니다.",
+      "검토자가 추가한 변경 요청 한 개를 스스로 처리합니다."
+    ],
+    "done": "외부 검토자의 재현 기록과 지적 수정이 있으면 검토 완료입니다. 혼자 확인했다면 자기검토로 표시합니다.",
+    "source": "modules/08.md"
+  }
+]

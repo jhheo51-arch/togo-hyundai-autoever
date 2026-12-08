@@ -1,0 +1,788 @@
+{
+  "notice": "모든 기록과 유효기간은 교육용 가상 자료입니다. 기초 DB의 현지 시각과 구별되는 UTC 심화 자료입니다.",
+  "maxAgeHours": 24,
+  "cases": [
+    {
+      "id": "baseline",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": true,
+        "capturedAt": "2026-12-07T23:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": "2026-12-08T05:00:00Z",
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "ready",
+        "results": {
+          "R1": [
+            "crm_only"
+          ],
+          "R2": [
+            "match"
+          ],
+          "R3": [
+            "time_mismatch"
+          ],
+          "R5": [
+            "match"
+          ],
+          "R6": [
+            "dealer_only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "duplicate_key",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": true,
+        "capturedAt": "2026-12-07T23:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": "2026-12-08T05:00:00Z",
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": "2026-12-08T05:00:00Z",
+            "market": "JP",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "blocked",
+        "reason": "duplicate_key"
+      }
+    },
+    {
+      "id": "incomplete_source",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": false,
+        "capturedAt": "2026-12-07T23:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": "2026-12-08T05:00:00Z",
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "blocked",
+        "reason": "incomplete_source"
+      }
+    },
+    {
+      "id": "transport_error",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "http_500",
+        "complete": true,
+        "capturedAt": "2026-12-07T23:00:00Z",
+        "records": []
+      },
+      "expected": {
+        "gate": "blocked",
+        "reason": "transport_error"
+      }
+    },
+    {
+      "id": "stale_source",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": true,
+        "capturedAt": "2026-12-06T23:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": "2026-12-08T05:00:00Z",
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "blocked",
+        "reason": "stale_source"
+      }
+    },
+    {
+      "id": "future_source",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": true,
+        "capturedAt": "2026-12-08T01:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": "2026-12-08T05:00:00Z",
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "blocked",
+        "reason": "future_source"
+      }
+    },
+    {
+      "id": "same_instant",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": true,
+        "capturedAt": "2026-12-07T23:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": "2026-12-08T14:00:00+09:00",
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "ready",
+        "results": {
+          "R1": [
+            "crm_only"
+          ],
+          "R2": [
+            "match"
+          ],
+          "R3": [
+            "time_mismatch"
+          ],
+          "R5": [
+            "match"
+          ],
+          "R6": [
+            "dealer_only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "missing_time",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": true,
+        "capturedAt": "2026-12-07T23:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": null,
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "ready",
+        "results": {
+          "R1": [
+            "crm_only"
+          ],
+          "R2": [
+            "unknown_time"
+          ],
+          "R3": [
+            "time_mismatch"
+          ],
+          "R5": [
+            "match"
+          ],
+          "R6": [
+            "dealer_only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "customer_mismatch",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": true,
+        "capturedAt": "2026-12-07T23:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "B",
+            "scheduledAt": "2026-12-08T05:00:00Z",
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "ready",
+        "results": {
+          "R1": [
+            "crm_only"
+          ],
+          "R2": [
+            "customer_mismatch"
+          ],
+          "R3": [
+            "time_mismatch"
+          ],
+          "R5": [
+            "match"
+          ],
+          "R6": [
+            "dealer_only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "unknown_timezone",
+      "asOf": "2026-12-08T00:00:00Z",
+      "crm": [
+        {
+          "reservationId": "R1",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R2",
+          "customerId": "A",
+          "scheduledAt": "2026-12-08T05:00:00Z",
+          "market": "JP",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R3",
+          "customerId": "C",
+          "scheduledAt": "2026-12-08T01:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        },
+        {
+          "reservationId": "R5",
+          "customerId": "F",
+          "scheduledAt": "2026-12-09T00:00:00Z",
+          "market": "ID",
+          "status": "booked"
+        }
+      ],
+      "dealer": {
+        "batchId": "B001",
+        "transportStatus": "ok",
+        "complete": true,
+        "capturedAt": "2026-12-07T23:00:00Z",
+        "records": [
+          {
+            "reservationId": "R2",
+            "customerId": "A",
+            "scheduledAt": "2026-12-08T05:00:00",
+            "market": "JP",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R3",
+            "customerId": "C",
+            "scheduledAt": "2026-12-08T02:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R5",
+            "customerId": "F",
+            "scheduledAt": "2026-12-09T00:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          },
+          {
+            "reservationId": "R6",
+            "customerId": "D",
+            "scheduledAt": "2026-12-08T06:00:00Z",
+            "market": "ID",
+            "status": "booked"
+          }
+        ]
+      },
+      "expected": {
+        "gate": "blocked",
+        "reason": "invalid_time"
+      }
+    }
+  ]
+}
