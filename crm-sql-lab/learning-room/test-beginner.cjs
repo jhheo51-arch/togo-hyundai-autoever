@@ -1,0 +1,20 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const context=vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'beginner.js'),'utf8'),context);
+const call=(name,...args)=>vm.runInContext(`${name}(...${JSON.stringify(args)})`,context);
+assert.match(call('errorHelp','no such table: x'),/표 이름/);
+assert.match(call('errorHelp','no such column: x'),/열 이름/);
+assert.match(call('errorHelp','near FROM: syntax error'),/문장 형식/);
+const q={expected:[['id']],expectedValues:[[1],[2]]};
+assert.match(call('differenceMessage',q,{columns:['wrong'],values:[[1],[2]]}),/열 이름/);
+assert.match(call('differenceMessage',q,{columns:['id'],values:[[1]]}),/기대 2행, 실제 1행/);
+assert.match(call('differenceMessage',q,{columns:['id'],values:[[1],[3]]}),/2번째 행/);
+assert.match(call('differenceMessage',{expected:[['value']],expectedValues:[[null]]},{columns:['value'],values:[['NULL']]}),/기대 null, 실제 "NULL"/);
+const c=JSON.parse(fs.readFileSync(path.join(__dirname,'dist/course.json'),'utf8'));
+assert.equal(c.lessons.length,10);assert.equal(Object.keys(c.tables).length,8);
+assert.deepEqual(c.questions[0].tables,['customers']);assert.deepEqual(c.questions[3].tables,['dealers']);
+for(const q of c.questions.filter(q=>q.kind==='SQL')){assert.ok(q.tables.length,q.id);assert.ok(q.tables.every(t=>c.tables[t]),q.id);}
+assert.ok(c.lessons.every(l=>l.explanation.length>50));assert.ok(c.advanced.every(t=>t.stageNote));
+assert.match(c.advanced.find(t=>t.id==='A06').done,/P1/);
+assert.match(c.advanced.find(t=>t.id==='A09').done,/A11/);
+console.log('Beginner guidance: error messages, result differences, 70 table mappings and stage prerequisites passed');

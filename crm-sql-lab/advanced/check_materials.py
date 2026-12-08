@@ -1,7 +1,7 @@
 """교재 입력과 수작업 기대값의 일관성 검사. 학습자의 P1 구현 검사가 아닙니다."""
 from pathlib import Path
 from datetime import datetime
-import json
+import json, sqlite3
 
 ROOT = Path(__file__).resolve().parent
 data = json.loads((ROOT / 'fixtures.json').read_text(encoding='utf-8'))
@@ -47,4 +47,15 @@ assert [t['id'] for t in tasks]==[f'A{i:02}' for i in range(1,25)]
 for t in tasks:
     assert len(t['steps'])==3 and t['done'] and t['output']
     assert (ROOT/t['source']).exists()
+with sqlite3.connect(ROOT/'practice/baseline.sqlite3') as prepared:
+    for name,records in [('lab_crm',base['crm']),('lab_dealer',base['dealer']['records'])]:
+        actual=prepared.execute(f'SELECT * FROM {name} ORDER BY reservation_id').fetchall()
+        expected=sorted(tuple(r[k] for k in ['reservationId','customerId','scheduledAt','market','status']) for r in records)
+        assert actual==expected
+    assert prepared.execute('SELECT * FROM lab_batch').fetchone()==('B001',base['dealer']['capturedAt'],base['asOf'],1,'ok')
+    rebuilt=sqlite3.connect(':memory:')
+    rebuilt.executescript((ROOT/'practice/setup-baseline.sql').read_text(encoding='utf-8'))
+    for name in ['lab_crm','lab_dealer','lab_batch']:
+        assert rebuilt.execute(f'SELECT * FROM {name}').fetchall()==prepared.execute(f'SELECT * FROM {name}').fetchall()
+    rebuilt.close()
 print('가상 사례 10개와 심화 과제 24개의 교재 일관성 확인 완료')

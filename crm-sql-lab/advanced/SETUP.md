@@ -6,9 +6,9 @@
 
 1. 파일 탐색기에서 advanced/submissions를 만듭니다. GitHub에 결과를 보관할 폴더입니다.
 2. DB Browser로 기초 DB가 열리는지 확인합니다. P1은 별도 submissions/P1/data/에서 새 데이터로 연습합니다.
-3. Python을 사용할 경우 터미널에서 python --version을 실행하고 버전을 기록합니다. 실행되지 않으면 설치부터 도움을 요청합니다. CSV와 JSON 읽기는 P1에서 작은 파일부터 연습합니다.
+3. A04~A06은 준비된 심화 DB를 사용합니다. P1에 들어갈 때 Python을 준비하고 터미널에서 python --version을 실행합니다. [작은 연습](BRIDGES.md)에서 설치 확인, 작업 폴더, 파일 저장과 JSON 읽기를 순서대로 진행합니다.
 4. Salesforce 로그인이 되고 Developer Console에서 071번 조회가 되는지 확인합니다. 실제 고객 자료가 있는 조직을 교육용으로 쓰지 않습니다.
-5. A19 전에 VS Code, Salesforce 확장 도구와 CLI를 준비합니다. sf --version으로 확인합니다. 이 단계는 별도 학습이며 001번 시작에 필요하지 않습니다.
+5. A19에서 VS Code, Salesforce 확장 도구와 CLI를 준비합니다. A17에서 LWC를 선택하면 도구 준비만 먼저 진행합니다. sf --version으로 확인합니다. 이 단계는 001번 시작에 필요하지 않습니다.
 
 ## 모르는 기술을 먼저 연습하기
 
