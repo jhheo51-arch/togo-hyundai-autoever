@@ -1,0 +1,1 @@
+CREATE TABLE new_customers(customer_id TEXT,name TEXT,market TEXT); INSERT INTO new_customers VALUES ('N13','새 고객 다','JP'),('N11','새 고객 가','KR'),('N14','새 고객 라','ID'),('N12','새 고객 나','KR');

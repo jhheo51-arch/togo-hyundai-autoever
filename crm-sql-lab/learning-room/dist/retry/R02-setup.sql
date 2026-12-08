@@ -1,0 +1,1 @@
+CREATE TABLE retry_contacts(contact_id TEXT,email TEXT,consent INTEGER); INSERT INTO retry_contacts VALUES ('P21',' learn@example.invalid ',1),('P22',NULL,1),('P23','   ',1),('P24','decline@example.invalid',0),('P25','unknown@example.invalid',NULL),('P26','next@example.invalid',1);

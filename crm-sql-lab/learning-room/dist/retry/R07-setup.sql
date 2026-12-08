@@ -1,0 +1,1 @@
+CREATE TABLE retry_waits(ticket_id TEXT,opened_at TEXT,replied_at TEXT); INSERT INTO retry_waits VALUES ('W71','2026-12-11 17:40:00','2026-12-14 09:25:00'); CREATE TABLE retry_business(starts_at TEXT,ends_at TEXT); INSERT INTO retry_business VALUES ('2026-12-11 09:00:00','2026-12-11 18:00:00'),('2026-12-14 09:00:00','2026-12-14 18:00:00');

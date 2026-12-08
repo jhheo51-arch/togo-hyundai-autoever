@@ -1,0 +1,315 @@
+[
+  {
+    "id": "R01",
+    "module": 1,
+    "title": "새 딜러의 고객 찾기",
+    "task": "new_customers에서 market이 KR인 고객의 customer_id와 name을 고객 번호 오름차순으로 조회하세요.",
+    "setup": "CREATE TABLE new_customers(customer_id TEXT,name TEXT,market TEXT); INSERT INTO new_customers VALUES ('N13','새 고객 다','JP'),('N11','새 고객 가','KR'),('N14','새 고객 라','ID'),('N12','새 고객 나','KR');",
+    "expectedColumns": [
+      "customer_id",
+      "name"
+    ],
+    "expectedValues": [
+      [
+        "N11",
+        "새 고객 가"
+      ],
+      [
+        "N12",
+        "새 고객 나"
+      ]
+    ],
+    "answer": "SELECT customer_id,name FROM new_customers WHERE market='KR' ORDER BY customer_id;",
+    "hint": "조건으로 행을 고른 뒤 필요한 열과 정렬을 정합니다.",
+    "meanings": {
+      "new_customers": "새 가상 고객 한 명. customer_id는 고객 번호, name은 이름, market은 법인입니다."
+    },
+    "kind": "SQL",
+    "prep": ""
+  },
+  {
+    "id": "R02",
+    "module": 2,
+    "title": "동의와 이메일을 함께 검사",
+    "task": "retry_contacts에서 consent가 1이고, email이 NULL이 아니며 공백을 제거한 뒤 비어 있지 않은 고객의 contact_id와 TRIM한 이메일(email 별칭)을 번호순으로 조회하세요.",
+    "setup": "CREATE TABLE retry_contacts(contact_id TEXT,email TEXT,consent INTEGER); INSERT INTO retry_contacts VALUES ('P21',' learn@example.invalid ',1),('P22',NULL,1),('P23','   ',1),('P24','decline@example.invalid',0),('P25','unknown@example.invalid',NULL),('P26','next@example.invalid',1);",
+    "expectedColumns": [
+      "contact_id",
+      "email"
+    ],
+    "expectedValues": [
+      [
+        "P21",
+        "learn@example.invalid"
+      ],
+      [
+        "P26",
+        "next@example.invalid"
+      ]
+    ],
+    "answer": "SELECT contact_id,TRIM(email) AS email FROM retry_contacts WHERE consent=1 AND email IS NOT NULL AND TRIM(email)<>'' ORDER BY contact_id;",
+    "hint": "NULL 검사와 빈 문자열 검사는 서로 다릅니다. TRIM으로 양쪽 공백을 제거합니다.",
+    "meanings": {
+      "retry_contacts": "연락처 한 명. contact_id는 번호, email은 이메일, consent는 동의 1, 거부 0, 미확인 NULL입니다."
+    },
+    "kind": "SQL",
+    "prep": ""
+  },
+  {
+    "id": "R03",
+    "module": 3,
+    "title": "상태별 문의 개수",
+    "task": "retry_cases를 status별로 묶어 status와 문의 개수(case_count 별칭)를 status 오름차순으로 조회하세요. 담당자(owner)가 NULL이어도 문의 개수에 포함합니다.",
+    "setup": "CREATE TABLE retry_cases(case_id TEXT,status TEXT,owner TEXT); INSERT INTO retry_cases VALUES ('Q31','Open','Team A'),('Q32','Closed','Team B'),('Q33','Open',NULL),('Q34','Pending','Team A'),('Q35','Open','Team C');",
+    "expectedColumns": [
+      "status",
+      "case_count"
+    ],
+    "expectedValues": [
+      [
+        "Closed",
+        1
+      ],
+      [
+        "Open",
+        3
+      ],
+      [
+        "Pending",
+        1
+      ]
+    ],
+    "answer": "SELECT status,COUNT(*) AS case_count FROM retry_cases GROUP BY status ORDER BY status;",
+    "hint": "담당자 수와 문의 행 수 중 무엇을 세는지 구별합니다.",
+    "meanings": {
+      "retry_cases": "문의 한 건. case_id는 문의 번호, status는 처리 상태, owner는 담당자이며 미배정일 수 있습니다."
+    },
+    "kind": "SQL",
+    "prep": ""
+  },
+  {
+    "id": "R04",
+    "module": 4,
+    "title": "응답 없는 문의도 남기기",
+    "task": "retry_tickets 모든 문의의 ticket_id와 첫 공개 상담원 답변 시각(first_reply)을 번호순으로 조회하세요. actor=agent, visibility=public인 활동만 답변이며, 답변 없으면 NULL입니다.",
+    "setup": "CREATE TABLE retry_tickets(ticket_id TEXT); INSERT INTO retry_tickets VALUES ('T41'),('T42'),('T43'); CREATE TABLE retry_events(ticket_id TEXT,at TEXT,actor TEXT,visibility TEXT); INSERT INTO retry_events VALUES ('T41','2026-12-10 09:01:00','bot','public'),('T41','2026-12-10 09:03:00','agent','internal'),('T41','2026-12-10 09:12:00','agent','public'),('T41','2026-12-10 09:20:00','agent','public'),('T42','2026-12-10 10:00:00','customer','public');",
+    "expectedColumns": [
+      "ticket_id",
+      "first_reply"
+    ],
+    "expectedValues": [
+      [
+        "T41",
+        "2026-12-10 09:12:00"
+      ],
+      [
+        "T42",
+        null
+      ],
+      [
+        "T43",
+        null
+      ]
+    ],
+    "answer": "SELECT t.ticket_id,MIN(e.at) AS first_reply FROM retry_tickets t LEFT JOIN retry_events e ON e.ticket_id=t.ticket_id AND e.actor='agent' AND e.visibility='public' GROUP BY t.ticket_id ORDER BY t.ticket_id;",
+    "hint": "LEFT JOIN 뒤 WHERE에서 활동을 거르면 답변 없는 문의가 빠질 수 있습니다.",
+    "meanings": {
+      "retry_tickets": "문의 번호 한 건. 모든 문의를 결과에 남깁니다.",
+      "retry_events": "문의의 활동 한 건. at은 시각, actor는 작성자, visibility는 공개 범위입니다."
+    },
+    "kind": "SQL",
+    "prep": ""
+  },
+  {
+    "id": "R05",
+    "module": 5,
+    "title": "기준 시각까지의 담당 시간",
+    "task": "기준은 2026-12-10 12:00:00입니다. retry_handoffs에서 그 전에 시작한 구간만 event_id와 담당 분(minutes 별칭)을 번호순으로 출력하세요. 같은 문의의 다음 시작 또는 기준 시각 중 이른 곳에서 끝냅니다. 정오 시작은 제외합니다. 모든 시각은 같은 교육용 현지 시각입니다.",
+    "setup": "CREATE TABLE retry_handoffs(event_id TEXT,ticket_id TEXT,started_at TEXT); INSERT INTO retry_handoffs VALUES ('H51','T51','2026-12-10 09:00:00'),('H52','T51','2026-12-10 10:30:00'),('H53','T51','2026-12-10 13:00:00'),('H54','T52','2026-12-10 11:15:00'),('H55','T53','2026-12-10 12:00:00');",
+    "expectedColumns": [
+      "event_id",
+      "minutes"
+    ],
+    "expectedValues": [
+      [
+        "H51",
+        90
+      ],
+      [
+        "H52",
+        90
+      ],
+      [
+        "H54",
+        45
+      ]
+    ],
+    "answer": "WITH h AS (SELECT *,LEAD(started_at) OVER(PARTITION BY ticket_id ORDER BY started_at,event_id) AS next_at FROM retry_handoffs) SELECT event_id,CAST((strftime('%s',MIN(COALESCE(next_at,'2026-12-10 12:00:00'),'2026-12-10 12:00:00'))-strftime('%s',started_at))/60 AS INTEGER) AS minutes FROM h WHERE started_at<'2026-12-10 12:00:00' ORDER BY event_id;",
+    "hint": "LEAD로 다음 시작을 구한 뒤 기준 시각에서 끝냅니다. 기준 뒤 이력도 다음 시각 계산에는 필요합니다.",
+    "meanings": {
+      "retry_handoffs": "문의의 담당 구간 시작 한 건. event_id는 이력 번호, ticket_id는 문의 번호, started_at은 시작입니다."
+    },
+    "kind": "SQL",
+    "prep": ""
+  },
+  {
+    "id": "R06",
+    "module": 6,
+    "title": "건수가 같은 새 예약 대조",
+    "task": "crm_new와 dealer_new의 예약 ID 합집합을 reservation_id순으로 출력하세요. 두 번째 열 issue는 CRM에만 있으면 crm_only, 원본에만 있으면 dealer_only, 둘 다 있고 시간이 다르면 time_mismatch, 같으면 match입니다. 이번 입력의 시간은 모두 존재하고 형식이 같으며 원본은 해당 범위 전체입니다. 불일치만으로 취소를 확정하지 않습니다.",
+    "setup": "CREATE TABLE crm_new(reservation_id TEXT,scheduled_at TEXT); CREATE TABLE dealer_new(reservation_id TEXT,scheduled_at TEXT); INSERT INTO crm_new VALUES ('B61','2026-12-10 09:00:00'),('B62','2026-12-10 14:00:00'),('B63','2026-12-10 11:00:00'); INSERT INTO dealer_new VALUES ('B62','2026-12-10 14:00:00'),('B63','2026-12-10 12:00:00'),('B64','2026-12-10 15:00:00');",
+    "expectedColumns": [
+      "reservation_id",
+      "issue"
+    ],
+    "expectedValues": [
+      [
+        "B61",
+        "crm_only"
+      ],
+      [
+        "B62",
+        "match"
+      ],
+      [
+        "B63",
+        "time_mismatch"
+      ],
+      [
+        "B64",
+        "dealer_only"
+      ]
+    ],
+    "answer": "WITH keys AS (SELECT reservation_id FROM crm_new UNION SELECT reservation_id FROM dealer_new) SELECT k.reservation_id,CASE WHEN c.reservation_id IS NULL THEN 'dealer_only' WHEN d.reservation_id IS NULL THEN 'crm_only' WHEN c.scheduled_at<>d.scheduled_at THEN 'time_mismatch' ELSE 'match' END AS issue FROM keys k LEFT JOIN crm_new c USING(reservation_id) LEFT JOIN dealer_new d USING(reservation_id) ORDER BY k.reservation_id;",
+    "hint": "양쪽 번호를 UNION으로 합쳐 놓고 각각 연결합니다.",
+    "meanings": {
+      "crm_new": "CRM 유효 예약 한 건. reservation_id는 예약 번호, scheduled_at은 시각입니다.",
+      "dealer_new": "딜러의 전체 유효 예약 원본 한 건. 같은 열의 뜻을 사용합니다."
+    },
+    "kind": "SQL",
+    "prep": ""
+  },
+  {
+    "id": "R07",
+    "module": 7,
+    "title": "주말을 건너뛴 영업시간",
+    "task": "문의 W71은 2026-12-11 17:40:00에 접수됐고 2026-12-14 09:25:00에 첫 공개 답변을 받았습니다. retry_business에 있는 영업 구간과 겹치는 분만 더해 ticket_id와 business_minutes를 출력하세요. 모든 시각은 같은 교육용 현지 시각이며 이 기간의 영업 달력은 완전합니다.",
+    "setup": "CREATE TABLE retry_waits(ticket_id TEXT,opened_at TEXT,replied_at TEXT); INSERT INTO retry_waits VALUES ('W71','2026-12-11 17:40:00','2026-12-14 09:25:00'); CREATE TABLE retry_business(starts_at TEXT,ends_at TEXT); INSERT INTO retry_business VALUES ('2026-12-11 09:00:00','2026-12-11 18:00:00'),('2026-12-14 09:00:00','2026-12-14 18:00:00');",
+    "expectedColumns": [
+      "ticket_id",
+      "business_minutes"
+    ],
+    "expectedValues": [
+      [
+        "W71",
+        45
+      ]
+    ],
+    "answer": "SELECT w.ticket_id,SUM(CAST((strftime('%s',MIN(w.replied_at,b.ends_at))-strftime('%s',MAX(w.opened_at,b.starts_at)))/60 AS INTEGER)) AS business_minutes FROM retry_waits w JOIN retry_business b ON b.ends_at>w.opened_at AND b.starts_at<w.replied_at GROUP BY w.ticket_id ORDER BY w.ticket_id;",
+    "hint": "구간 시작은 두 시작 중 늦은 시각, 종료는 두 종료 중 이른 시각입니다.",
+    "meanings": {
+      "retry_waits": "문의 접수와 첫 답변 한 쌍. ticket_id는 문의 번호, opened_at은 접수, replied_at은 첫 공개 답변입니다.",
+      "retry_business": "운영하는 구간 한 개. starts_at은 시작, ends_at은 종료입니다. 주말 구간은 없습니다."
+    },
+    "kind": "SQL",
+    "prep": ""
+  },
+  {
+    "id": "R08",
+    "module": 8,
+    "title": "새 거래처의 법인별 건수",
+    "task": "별도 준비 코드로 만든 STUDY-R08- 접두어 Account만 대상으로 BillingCountry와 COUNT(Id) total을 BillingCountry순으로 조회하세요. JP 두 건, KR 한 건이 원본입니다. 다른 거래처는 포함하지 않습니다. Query Editor에서 실제 실행 결과와 건수를 메모합니다.",
+    "setup": "",
+    "expectedColumns": [
+      "BillingCountry",
+      "total"
+    ],
+    "expectedValues": [
+      [
+        "JP",
+        2
+      ],
+      [
+        "KR",
+        1
+      ]
+    ],
+    "answer": "SELECT BillingCountry,COUNT(Id) total FROM Account WHERE Name LIKE 'STUDY-R08-%' GROUP BY BillingCountry ORDER BY BillingCountry",
+    "hint": "Name 접두어로 범위를 먼저 제한한 뒤 법인별 집계합니다.",
+    "meanings": {},
+    "kind": "SOQL",
+    "prep": "// 본인 교육용 Developer Edition의 Execute Anonymous에서 한 번 실행합니다.\n// 준비 자료 생성이며 풀이 정답이 아닙니다. 기존 자료가 있으면 중단합니다.\nif ([SELECT COUNT() FROM Account WHERE Name LIKE 'STUDY-R08-%'] > 0) {\n    throw new IllegalArgumentException('STUDY-R08 자료가 이미 있습니다. 먼저 조회하고 준비 기록을 확인하세요.');\n}\ninsert new List<Account>{\n    new Account(Name='STUDY-R08-Kite',BillingCountry='JP'),\n    new Account(Name='STUDY-R08-Moon',BillingCountry='KR'),\n    new Account(Name='STUDY-R08-River',BillingCountry='JP')\n};\nSystem.debug('STUDY-R08 준비 3건. Query Editor에서 범위와 값을 확인하세요.');"
+  },
+  {
+    "id": "R09",
+    "module": 9,
+    "title": "중복된 고객 번호 묶기",
+    "task": "새 입력은 고객 번호 [NX,NZ,NX,NY,NZ,NX]입니다. Execute Anonymous에서 List<String>으로 준비한 뒤 Map<String,Integer>로 고객별 등장 횟수를 세고, NX, NY, NZ 순서로 각각 NX=3 같은 형식의 USER_DEBUG를 출력하세요. 개별 고객의 답을 하드코딩하지 않습니다. 입력 순서가 바뀌어도 같은 집계여야 합니다.",
+    "setup": "",
+    "expectedColumns": [
+      "로그 순서",
+      "출력"
+    ],
+    "expectedValues": [
+      [
+        1,
+        "NX=3"
+      ],
+      [
+        2,
+        "NY=1"
+      ],
+      [
+        3,
+        "NZ=2"
+      ]
+    ],
+    "answer": "List<String> ids=new List<String>{'NX','NZ','NX','NY','NZ','NX'};\nMap<String,Integer> counts=new Map<String,Integer>();\nfor(String key:ids){counts.put(key,counts.containsKey(key)?counts.get(key)+1:1);}\nList<String> keys=new List<String>(counts.keySet());keys.sort();\nfor(String key:keys){System.debug(key+'='+counts.get(key));}",
+    "hint": "Map의 key를 고객 번호, value를 등장 횟수로 두고 처음 등장과 재등장을 나눕니다.",
+    "meanings": {},
+    "kind": "Apex",
+    "prep": ""
+  },
+  {
+    "id": "R10",
+    "module": 10,
+    "title": "새 시간 차이 함수와 실패 테스트",
+    "task": "File > New > Apex Class에서 StudyRetryClock 클래스를 만들고 public static Long minutesBetween(Datetime a, Datetime b)를 직접 구현하세요. a 또는 b가 null이거나 종료가 시작보다 이르면 null을 반환합니다. 그 외는 지난 시간을 분으로 내림합니다. StudyRetryClockTest 클래스를 직접 작성해 30분, 같은 순간 0분, 59초 0분, 시작 null, 종료 null과 역전 시각의 6개 기대값을 assert로 확인하세요. Test > New Run에서 실행하고 실제 결과를 기록합니다.",
+    "setup": "",
+    "expectedColumns": [
+      "검사",
+      "기대"
+    ],
+    "expectedValues": [
+      [
+        "30분",
+        30
+      ],
+      [
+        "같은 순간",
+        0
+      ],
+      [
+        "59초",
+        0
+      ],
+      [
+        "시작 null",
+        null
+      ],
+      [
+        "종료 null",
+        null
+      ],
+      [
+        "역전 시각",
+        null
+      ]
+    ],
+    "answer": "public class StudyRetryClock {\n    public static Long minutesBetween(Datetime a, Datetime b) {\n        if(a==null || b==null || b<a) return null;\n        return (b.getTime()-a.getTime())/60000;\n    }\n}\n\n@IsTest private class StudyRetryClockTest {\n @IsTest static void boundaries(){\n  Datetime a=Datetime.newInstanceGmt(2026,12,10,9,0,0);\n  System.assertEquals(30L,StudyRetryClock.minutesBetween(a,a.addMinutes(30)));\n  System.assertEquals(0L,StudyRetryClock.minutesBetween(a,a));\n  System.assertEquals(0L,StudyRetryClock.minutesBetween(a,a.addSeconds(59)));\n  System.assertEquals(null,StudyRetryClock.minutesBetween(null,a));\n  System.assertEquals(null,StudyRetryClock.minutesBetween(a,null));\n  System.assertEquals(null,StudyRetryClock.minutesBetween(a,a.addSeconds(-1)));\n }\n}",
+    "hint": "getTime()의 차이는 밀리초입니다. 1분은 60,000밀리초이며 null을 먼저 검사합니다.",
+    "meanings": {},
+    "kind": "Apex",
+    "prep": ""
+  }
+]

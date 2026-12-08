@@ -1,0 +1,1 @@
+CREATE TABLE crm_new(reservation_id TEXT,scheduled_at TEXT); CREATE TABLE dealer_new(reservation_id TEXT,scheduled_at TEXT); INSERT INTO crm_new VALUES ('B61','2026-12-10 09:00:00'),('B62','2026-12-10 14:00:00'),('B63','2026-12-10 11:00:00'); INSERT INTO dealer_new VALUES ('B62','2026-12-10 14:00:00'),('B63','2026-12-10 12:00:00'),('B64','2026-12-10 15:00:00');

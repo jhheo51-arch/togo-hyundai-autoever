@@ -62,10 +62,30 @@ for name,meaning in meanings.items():
     tables[name]=dict(meaning=meaning,columns=columns,count=db.execute(f'SELECT COUNT(*) FROM {name}').fetchone()[0],preview=db.execute(f'SELECT * FROM {name} LIMIT 3').fetchall())
 for q in questions:
     q['tables']=list(dict.fromkeys(t for t in re.findall(r'\b(?:FROM|JOIN)\s+(\w+)',q['answer'],re.I) if t in tables)) if q['kind']=='SQL' else []
-payload=dict(version=1,questions=questions,lessons=lessons,tables=tables,advanced=json.loads((LAB/'advanced/curriculum.json').read_text(encoding='utf-8')))
+retries=json.loads((HERE/'retry/problems.json').read_text(encoding='utf-8'))
+assert len(retries)==10
+(DIST/'retry').mkdir(exist_ok=True)
+for q in retries:
+    q['tables']={}
+    if q['kind']=='SQL':
+        temp=sqlite3.connect(':memory:');temp.executescript(q['setup'])
+        cur=temp.execute(q['answer'])
+        assert [d[0] for d in cur.description]==q['expectedColumns'],q['id']
+        assert [list(r) for r in cur.fetchall()]==q['expectedValues'],q['id']
+        for name in q['meanings']:
+            q['tables'][name]=dict(columns=[r[1] for r in temp.execute(f'PRAGMA table_info({name})')],values=temp.execute(f'SELECT * FROM {name}').fetchall())
+        (DIST/'retry'/f"{q['id']}-setup.sql").write_text(q['setup'],encoding='utf-8')
+        # 별도 입력 DB를 메모리 원본에서 갱신합니다.
+        target=DIST/'retry'/f"{q['id']}.sqlite3"
+        with sqlite3.connect(target) as out:
+            temp.backup(out)
+        temp.close()
+    if q['prep']:
+        (DIST/'retry'/f"{q['id']}-setup.apex").write_text(q['prep'],encoding='utf-8')
+payload=dict(version=1,questions=questions,lessons=lessons,tables=tables,retries=retries,advanced=json.loads((LAB/'advanced/curriculum.json').read_text(encoding='utf-8')))
 (DIST/'course.json').write_text(json.dumps(payload,ensure_ascii=False),encoding='utf-8')
 shutil.copy2(BOOT/'data/setup.sql',DIST/'setup.sql')
 shutil.copy2(BOOT/'data/crm-training.sqlite3',DIST/'crm-training.sqlite3')
-for name in ['index.html','app.js','beginner.js','style.css','sql-worker.js']:
+for name in ['index.html','app.js','beginner.js','retry.js','style.css','sql-worker.js']:
     shutil.copy2(HERE/name,DIST/name)
 print('100 problems, 24 advanced tasks and SQLite data packaged.')

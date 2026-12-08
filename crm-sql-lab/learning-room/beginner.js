@@ -58,5 +58,5 @@ const selfChecks=[
 ];
 function moduleCheckpoint(q){
  if(q.number%10!==0)return '';
- return `<details class="self-check"><summary>다음 단원 전, 혼자 설명해 보기</summary><p>정답을 닫고 아래 질문에 본인 말로 답해 보세요. 아래 메모에 설명과 부족한 부분을 남깁니다. 결과 일치와 이해도는 별개입니다.</p><ol>${selfChecks[q.module-1].map(v=>`<li>${esc(v)}</li>`).join('')}</ol><p>설명하기 어렵다면 해당 단원 첫 문제로 돌아가 작은 입력으로 다시 실행합니다. 자동 통과나 점수 판정은 하지 않습니다.</p></details>`;
+ return `<details class="self-check"><summary>다음 단원 전, 혼자 설명해 보기</summary><p>정답을 닫고 아래 질문에 본인 말로 답해 보세요. 아래 메모에 설명과 부족한 부분을 남깁니다. 결과 일치와 이해도는 별개입니다.</p><ol>${selfChecks[q.module-1].map(v=>`<li>${esc(v)}</li>`).join('')}</ol><button data-retry="R${String(q.module).padStart(2,'0')}">이 단원 새 데이터로 재도전</button><p>설명하기 어렵다면 해당 단원 첫 문제로 돌아가 작은 입력으로 다시 실행합니다. 자동 통과나 점수 판정은 하지 않습니다.</p></details>`;
 }

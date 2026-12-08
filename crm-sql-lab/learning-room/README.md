@@ -1,4 +1,4 @@
-# SQL Admin Lab
+# SQL Study Room
 
 **[학습실 열기](https://jhheo51-arch.github.io/togo-hyundaiautoever/crm-sql-lab/learning-room/dist/)** / [원본과 배포 사본 위치](HOSTING.md)
 
@@ -111,4 +111,11 @@ Python 표준 라이브러리로 교재를 읽어 `dist/course.json`을 생성�
 | 2 | 설명과 수정 근거 | 단원별 설명 질문을 추가했습니다. 제출 메모에 틀린 이유, 본인 수정과 도움받은 부분을 남깁니다. |
 | 3 | 운영 기술의 실제 증거 | 권한, 재실행, 원본 변경과 실패 처리는 기존 심화 과제에서 직접 구현합니다. 새 과제로 중복하지 않고 준비도 관문에 증거를 연결합니다. |
 
-SQL Admin Lab은 학습실 이름이며 관리자 자격 취득 과정이나 데이터베이스 관리 전 분야를 다루는 과정은 아닙니다. 현재 범위는 SQL, SOQL, Apex와 Salesforce CRM 개발 및 운영 실습입니다.
+SQL Study Room의 학습 범위는 SQL, SOQL, Apex와 Salesforce CRM 개발 및 운영 실습입니다.
+
+
+## 단원별 새 데이터 재도전
+
+**새 데이터로 재도전** 메뉴에서 R01~R10을 직접 풉니다. 각 단원의 새 데이터 버튼과 단원 마지막에서도 연결됩니다. SQL 7개는 각각 별도 가상 DB에서 실행하고, SOQL 1개와 Apex 2개는 교육용 Salesforce에서 실제 실행한 결과를 기록합니다. [새 입력, 실행과 저장 안내](retry/README.md)
+
+풀이 코드는 본인 실행 시도 뒤에만 별도 버튼으로 열립니다. 기대 결과도 시도 전에는 숨깁니다. 본인 코드, 실제 결과 CSV와 설명을 내려받고 `learning-room/retry/submissions/R01/`처럼 문제별 폴더에 등록합니다. 기존 100문제의 코드와 진도는 분리합니다. 전체 JSON 백업에는 새 기록이 함께 들어가며 예전 백업도 가져올 수 있습니다.

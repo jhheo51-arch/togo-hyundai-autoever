@@ -1,0 +1,1 @@
+CREATE TABLE retry_cases(case_id TEXT,status TEXT,owner TEXT); INSERT INTO retry_cases VALUES ('Q31','Open','Team A'),('Q32','Closed','Team B'),('Q33','Open',NULL),('Q34','Pending','Team A'),('Q35','Open','Team C');

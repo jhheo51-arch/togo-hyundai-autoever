@@ -1,0 +1,1 @@
+CREATE TABLE retry_handoffs(event_id TEXT,ticket_id TEXT,started_at TEXT); INSERT INTO retry_handoffs VALUES ('H51','T51','2026-12-10 09:00:00'),('H52','T51','2026-12-10 10:30:00'),('H53','T51','2026-12-10 13:00:00'),('H54','T52','2026-12-10 11:15:00'),('H55','T53','2026-12-10 12:00:00');
