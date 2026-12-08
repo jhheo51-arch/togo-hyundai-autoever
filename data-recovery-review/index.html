@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>데이터 복구 검수 | CRM 운영 실습</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#detail">선택한 법인 검수로 이동</a><div class="app-shell">
+<header class="topbar"><b>CRM 운영</b><nav aria-label="실습 이동"><a href="../mc-review-20261208-v1/">1 발송 검증</a><a href="../test-drive-review/">2 시승 대조</a><a href="../change-impact-review/">3 변경 영향</a><a href="./" aria-current="page">4 데이터 복구</a></nav><span>가상 자료 / 실제 전송 없음</span></header>
+<main><section class="heading"><div><h1>데이터 복구 검수</h1><p>누락을 복구하고, 근거를 확인한 뒤 법인별 마감을 기록합니다.</p></div><div class="tools"><span id="clock"></span><button id="advance">본사 시각 2시간 진행</button><button id="refresh">최신 기록 불러오기</button><button id="export">전체 기록 백업</button></div></section>
+<div id="message" role="status" aria-live="polite"></div>
+<section class="ledger panel" aria-labelledby="ledger-title"><div class="section-title"><h2 id="ledger-title">법인별 마감 대장</h2><p id="counts"></p></div><div id="days"></div></section>
+<section class="workarea" id="detail" tabindex="-1" aria-label="선택한 법인 검수"><section class="panel comparison"><div class="section-title"><h2 id="detail-title"></h2><label>보기 <select id="view"><option value="current">현재 자료 대조</option><option value="history">저장한 판단 이력</option><option value="events">복구 작업 이력</option></select></label></div><div id="content" class="scroll" tabindex="0" aria-label="상담 대조와 이력"></div></section><aside class="panel inspector"><div id="decision-content" class="scroll" tabindex="0" aria-label="검사와 마감 판단"></div></aside></section>
+<footer>브라우저 저장 / 같은 주소에서 다음 접속 시 복원 / 늦은 자료 수신 후에는 이전 완료를 현재 완료로 쓰지 않습니다. <a href="README.md">사용 방법과 검증 범위</a></footer></main>
+</div><script type="module" src="app.mjs"></script></body></html>
