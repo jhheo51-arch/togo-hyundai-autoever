@@ -39,11 +39,11 @@ function inspect() {
   const records=customers.map(evaluate);
   const count=predicate=>records.filter(predicate).length;
   const metrics=[count(r=>r.expected),targets.length,count(r=>r.different),count(r=>r.mismatch),count(r=>r.errors.length)];
-  rounds.push(structuredClone({number:rounds.length+1,time:clock(),metrics,records,verdict:metrics[4]?'발송 보류':'검수 통과'}));
+  rounds.push(structuredClone({number:rounds.length+1,time:clock(),metrics,records,verdict:metrics[4]?'발송 보류':'검증 통과'}));
   dirty=false;
 }
 function badge(label) {
-  const tone = label === '발송 보류' ? 'hold' : label === '검수 통과' || label === '일치' ? 'pass' : '';
+  const tone = label === '발송 보류' ? 'hold' : label === '검증 통과' || label === '일치' ? 'pass' : '';
   return '<span class="badge ' + tone + '">' + label + '</span>';
 }
 function renderHistory() {
@@ -99,15 +99,15 @@ document.querySelector('.tabs').onkeydown = event => {
 };
 function render() {
   const snapshot = rounds.at(-1);
-  const state = dirty ? '재검수 필요' : snapshot.verdict;
+  const state = dirty ? '재검증 필요' : snapshot.verdict;
   el('outcome').textContent = state;
   el('verdict').className = 'verdict ' + (dirty ? 'pending' : snapshot.metrics[4] ? '' : 'pass');
-  el('explain').textContent = dirty ? '작업본을 수정했습니다. 다시 검수하세요.' :
+  el('explain').textContent = dirty ? '작업본 변경, 재검증이 필요합니다.' :
     snapshot.metrics[4] ? '고객 A의 이전 옵션을 확인하세요.' : '최신 견적과 이메일이 일치합니다.';
-  el('stamp').textContent = '최근 검수 ' + snapshot.number + '회 / ' + snapshot.time + ' 도쿄' + (dirty ? ' / 작업본 재검수 필요' : '');
+  el('stamp').textContent = '최근 검증 ' + snapshot.number + '회 / ' + snapshot.time + ' 도쿄' + (dirty ? ' / 작업본 재검증 필요' : '');
   renderDistribution(snapshot);
   el('metrics').innerHTML = [
-    ['CRM 예상', snapshot.metrics[0]], ['MC 대상', snapshot.metrics[1]], ['명단 차이', snapshot.metrics[2]]
+    ['CRM 예상 대상', snapshot.metrics[0]], ['MC 발송 대상', snapshot.metrics[1]], ['대상자 불일치', snapshot.metrics[2]]
   ].map(([label,value]) => '<div class="metric"><strong>' + value +
     '<small>명</small></strong><span>' + label + '</span></div>').join('');
   const filter = el('filter').value;
@@ -116,21 +116,28 @@ function render() {
   if (!visible.some(record => record.customer.id === selected)) selected = visible[0]?.customer.id;
   el('roster').innerHTML = visible.map(record =>
     '<button class="entry" data-id="' + record.customer.id + '" aria-pressed="' + (selected === record.customer.id) + '">' +
-    '<b>' + record.customer.name + ' / ' + record.customer.id + '</b><small>CRM ' +
+    '<b>' + record.customer.name + ' <span class="customer-code">' + record.customer.id + '</span></b><small>CRM ' +
     (record.expected ? '포함' : '제외') + ' / MC ' + (record.included ? '포함' : '제외') +
     '</small>' + badge(record.label) + '</button>').join('') || '<p class="empty">해당 결과가 없습니다.</p>';
   const customer = customers.find(item => item.id === selected);
   el('actions').hidden = !customer;
   el('excludedAction').hidden = Boolean(customer);
   if (!customer) {
-    el('detailTitle').textContent = '검수 상세';
+    el('detailTitle').textContent = '개인화 콘텐츠 검증';
     el('identity').textContent = '';
+    el('eligibility').innerHTML = '<p class="empty">선택된 고객이 없습니다.</p>';
     el('draft').hidden = true;
     el('evidence').innerHTML = '<p class="empty">선택한 결과에 해당하는 고객이 없습니다.</p>';
     return;
   }
   const record = evaluate(customer);
-  el('detailTitle').textContent = customer.name + ' 문구 비교';
+  el('eligibility').innerHTML = [
+    ['방문 상태', customer.visited ? '방문 완료' : '방문 미완료', customer.visited],
+    ['이메일 수신', customer.consent ? '동의' : '미동의', customer.consent],
+    ['CRM 선정 결과', record.expected ? '대상 포함' : '대상 제외', record.expected]
+  ].map(([label,value,met]) => '<div class="rule"><span>' + label + '</span><strong class="' +
+    (met ? 'met' : 'unmet') + '">' + value + '</strong></div>').join('');
+  el('detailTitle').textContent = customer.name + ' / 개인화 콘텐츠 검증';
   el('identity').textContent = customer.id + ' / ' + customer.key + ' / ' + customer.quote;
   el('actions').hidden = !record.expected;
   el('excludedAction').hidden = record.expected;
@@ -145,16 +152,19 @@ function render() {
   const emailOption = record.email.v === 2 ? '열선 패키지' : record.q.option;
   const emailText = record.email.body.replace(emailOption, '<mark>' + emailOption + '</mark>');
   el('evidence').innerHTML =
-    '<div class="compare"><div class="proof"><small>CRM 기대 본문</small><b>최신 견적 ' +
+    '<div class="compare"><div class="proof"><small>CRM 기준 콘텐츠</small><b>최신 견적 ' +
     record.q.v + '판</b><p>' + expectedText + '</p></div><div class="proof email ' + (matched ? 'matched' : '') +
-    '"><small>가상 이메일 / 템플릿 ' + record.email.template + '판</small><b>견적 ' +
+    '"><small>이메일 미리보기 / 템플릿 ' + record.email.template + '판</small><b>견적 ' +
     record.email.v + '판으로 생성</b><p>' + emailText + '</p></div></div>' +
-    '<div class="source-log"><span>원천 견적</span><span>변경 시각</span><span>CRM 수신</span>' +
-    events.filter(event => event.id === customer.id).map(event => '<b>' + event.v +
-      '판</b><span>' + event.changed + '</span><span>' + event.received + '</span>').join('') + '</div>';
-  el('draft').innerHTML = '<p>현재 MC 입력 <strong>' + record.target.v + '판 / ' + record.target.option +
+    '<section class="source-section"><h3>견적 수신 이력</h3><table class="source-log"><thead><tr>' +
+    '<th>견적 버전</th><th>변경 시각</th><th>CRM 수신</th><th>CRM 적용</th></tr></thead><tbody>' +
+    events.filter(event => event.id === customer.id).map(event => '<tr><th>' + event.v +
+      '판</th><td>' + event.changed + '</td><td>' + event.received + '</td><td class="' +
+      (event.v === record.q.v ? 'current' : '') + '">' + (event.v === record.q.v ? '최신 유지' : '미적용') + '</td></tr>').join('') +
+    '</tbody></table><p>늦게 도착한 2판은 최신 견적을 덮어쓰지 않습니다.</p></section>';
+  el('draft').innerHTML = '<p>MC 개인화 입력 <strong>' + record.target.v + '판 / ' + record.target.option +
     '</strong></p><p>이메일 생성 ' + record.email.generated + ' / ' +
-    (matched ? (dirty ? '본문 일치, 재검수 필요' : '최신 본문 검수 완료') : '최신 입력 반영 후 본문 재생성 필요') + '</p>';
+    (matched ? (dirty ? '본문 일치, 재검증 필요' : '최신 본문 검증 완료') : '최신 입력 반영 후 본문 재생성 필요') + '</p>';
   el('sync').disabled = record.target.v === record.q.v;
   el('generate').disabled = record.email.v === record.target.v;
   el('review').disabled = !dirty;
@@ -184,6 +194,6 @@ el('generate').onclick=()=>{
 el('review').onclick=()=>{ticks++;inspect();renderHistory();render();};
 el('download').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(rounds,null,2)],{type:'application/json'}));
-  const a=document.createElement('a');a.href=url;a.download='MC-검수이력.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const a=document.createElement('a');a.href=url;a.download='MC-검증이력.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 inspect();renderHistory();render();
