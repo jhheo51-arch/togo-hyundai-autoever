@@ -255,3 +255,25 @@ footer { padding-top: 8px; font-size: 12px; color: var(--muted); }
 .suite-nav a[aria-current=page] {background:#032d60;color:#fff}
 .topbar {gap:12px}
 @media(max-width:650px){.suite-nav{width:100%;justify-content:space-between}.suite-nav a{font-size:13px;padding:6px}.topbar{padding-top:8px}}
+
+/* Keep the full review controls visible between compact and tall desktop layouts. */
+@media(min-width:1100px) and (min-height:801px) and (max-height:899px){
+ body:not([data-mode]){padding:10px}
+ body:not([data-mode]) .app-shell{height:calc(100dvh - 20px);min-height:0}
+ body:not([data-mode]) main{padding-top:10px}
+ body:not([data-mode]) .context{margin:6px 0}
+ body:not([data-mode]) h1{font-size:30px}
+ body:not([data-mode]) .workspace{grid-template-rows:minmax(0,1fr)}
+ body:not([data-mode]) .middle{min-height:0;grid-template-rows:minmax(0,1fr) auto}
+ body:not([data-mode]) .panel{padding:14px}
+ body:not([data-mode]) .proof{padding:12px}
+ body:not([data-mode]) .proof p{font-size:18px;line-height:1.55}
+ body:not([data-mode]) .proof b{font-size:20px;margin:6px 0 8px}
+ body:not([data-mode]) .proof .email-subject{font-size:16px;margin:6px 0 8px}
+ body:not([data-mode]) .source-section{padding:8px 0}
+ body:not([data-mode]) .source-log{margin-top:4px;font-size:15px}
+ body:not([data-mode]) .source-log th,body:not([data-mode]) .source-log td{padding:3px 4px}
+ body:not([data-mode]) .source-section p{margin-top:6px}
+ body:not([data-mode]) #draft{padding-top:6px}
+ body:not([data-mode]) .tabs{margin-bottom:8px}
+}
