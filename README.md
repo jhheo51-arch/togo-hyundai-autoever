@@ -10,7 +10,7 @@
 python -m http.server 4340 --bind 127.0.0.1
 ```
 
-[로컬 복구 검수 화면](http://127.0.0.1:4340/data-recovery-review/)에서 확인합니다. 기존 CRM Channel Monitor의 공개 원본은 `data-recovery-review/reference/`에 보존했습니다. 통합 배경, 주요 파일과 검증 결과는 [기능 문서](data-recovery-review/README.md)에 있습니다.
+[공개 복구 검수 화면](https://jhheo51-arch.github.io/togo-hyundaiautoever/data-recovery-review/) 또는 [로컬 화면](http://127.0.0.1:4340/data-recovery-review/)에서 확인합니다. 기존 CRM Channel Monitor의 공개 원본은 `data-recovery-review/reference/`에 보존했습니다. 통합 배경, 주요 파일과 검증 결과는 [기능 문서](data-recovery-review/README.md)에 있습니다.
 
 **결과 검토:** 신규 19개와 기존 26개 자동 검사, 총 45개를 통과했습니다. 브라우저에서 재전송 후 재검사 강제, 이유와 과거 자료 저장 및 새로고침 복원, 늦은 자료 재검토, 중복 재전송 방지, 저장 오류와 두 탭의 오래된 저장 차단, JSON 백업을 확인했습니다. 390px 모바일에서 가로 넘침 없이 키보드로 판단을 저장했습니다.
 
@@ -37,7 +37,7 @@ python -m http.server 4340 --bind 127.0.0.1
 | 1. 발송 사전 검증 | CRM 3판과 이메일 2판 불일치를 보류합니다. 통과 이후 동의 철회 또는 새 견적 수신도 이전 통과를 무효화합니다. | [MC 검증](https://jhheo51-arch.github.io/togo-hyundaiautoever/mc-review-20261208-v1/?v=20261208-8) |
 | 2. 시승 안내 명단 대조 | 인원이 같아도 예약 ID와 시간이 다르면 보류합니다. 원본 수정과 재검사 후 확정 명단을 저장합니다. | [시승 대조](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/) |
 | 3. 법인별 변경 영향 검사 | 일본의 허용된 수정과 인도네시아의 금지된 변경을 구분합니다. 두 버전 모두 틀린 경우도 독립 원본으로 검사합니다. | [변경 영향](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/) |
-| 4. 데이터 복구 검수 | 법인 영업일별 누락 재전송, 재검사와 마감 이유를 저장합니다. 마감 뒤 자료가 바뀌면 과거 완료를 보존하고 재검토합니다. | [실행법과 검증 범위](data-recovery-review/README.md) |
+| 4. 데이터 복구 검수 | 법인 영업일별 누락 재전송, 재검사와 마감 이유를 저장합니다. 마감 뒤 자료가 바뀌면 과거 완료를 보존하고 재검토합니다. | [데이터 복구 검수](https://jhheo51-arch.github.io/togo-hyundaiautoever/data-recovery-review/) |
 
 상단 메뉴로 네 화면을 이동합니다. 1번은 대상자와 콘텐츠를 검수하는 대시보드, 2번은 넓은 예약 대조표와 고객별 조치를 연결한 작업 화면, 3번은 법인별 영향표와 변경 명세를 대조하는 배포 전 검사 화면이며, 4번은 법인 영업일 대장과 복구 검수 및 마감 판단을 연결합니다. 색상과 서체는 공유하지만 정보 배치는 역할에 맞춰 구분했습니다. 오른쪽 위에서 가상 사례를 선택합니다. 현재 입력이 검사 당시 입력과 다르면 이전 판정으로 확정 결과를 저장할 수 없습니다. 과거 회차는 검사 기록에 남고 JSON으로 내보낼 수 있습니다. 기존 1~3번 가상 화면은 새로 고침과 화면 이동 시 실습 상태가 초기화되므로 필요한 기록은 먼저 저장하세요. 4번 데이터 복구 검수는 같은 주소의 브라우저 저장소에 기록을 보관하고 다음 접속에 복원합니다.
 

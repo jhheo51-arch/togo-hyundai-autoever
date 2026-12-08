@@ -52,7 +52,7 @@ python -m http.server 4340 --bind 127.0.0.1
 
 기존 로컬 작업의 미푸시 변경도 포함한 Git 전체 이력은 삭제 전 별도의 로컬 bundle로 백업했습니다. 미푸시 Salesforce 실습 코드는 이 공개 사본에 섞지 않았고, 기존 로컬 체크아웃도 삭제하지 않았습니다.
 
-통합 코드는 [PR #1](https://github.com/jhheo51-arch/togo-hyundaiautoever/pull/1)에 올렸습니다. 2026-12-08 기준 기존 원격 저장소 삭제는 GitHub 본인 재인증 단계에서 대기 중이며, 삭제 완료로 기록하지 않습니다. 기본 브랜치 `master` 반영은 PR 검토 후 진행합니다.
+2026-12-08에 [PR #1](https://github.com/jhheo51-arch/togo-hyundaiautoever/pull/1)을 검토하고 `master`에 병합했습니다(커밋 `7dfb048`). 병합 전후 GitHub 자동 검사가 통과했습니다. 기존 CRM Channel Monitor 원격 저장소는 본인 재인증 후 삭제됐으며 GitHub API의 404 응답으로 확인했습니다. 공개 원본 사본, 로컬 체크아웃과 전체 Git 이력 백업은 보존했습니다.
 
 ## 결과 검토
 
