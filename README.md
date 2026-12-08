@@ -1,14 +1,20 @@
 # togo-hyundaiautoever
 
-**[세 가지 Salesforce CRM 포트폴리오 체험하기](https://jhheo51-arch.github.io/togo-hyundaiautoever/)**
+## 미리보기 화면
 
-로그인 없이 세 화면을 직접 조작할 수 있습니다. 각 화면 아래의 **체험 순서와 연동 범위**에서 확인 순서와 실제 Salesforce 검증 기록을 엽니다. 공개판은 브라우저에서 가상 데이터를 처리하며 Salesforce 연결판과 실행 환경이 다릅니다.
+**[로그인 없이 세 가지 미리보기 화면 열기](https://jhheo51-arch.github.io/togo-hyundaiautoever/?v=20261208-3)**
 
-| 아이템 | 공개 체험에서 판단할 것 | 실제 Salesforce 연결과 근거 |
+채용 담당자는 위 GitHub Pages 링크만 열면 됩니다. **Salesforce 계정, 로그인과 설치가 필요 없습니다.** 아래 각 아이템 링크도 안내창 없이 해당 화면을 바로 엽니다.
+
+공개 미리보기에서는 가상 데이터를 브라우저에서 처리합니다. 화면 아래 **체험 순서**에서 보류, 수정과 재검사 순서를 보고, **Salesforce 구현 보기**에서 실제 객체, Apex 서버 검사, 소스와 검증 기록을 확인할 수 있습니다. 실제 Salesforce 연결판은 별도 Developer Edition에서 실행하며 로그인이 필요합니다. 평가자에게 공유할 주소는 이 README의 `github.io` 미리보기 주소입니다.
+
+| 미리보기 화면 | 공개 체험에서 판단할 것 | 실제 Salesforce 연결과 근거 |
 |---|---|---|
-| [1. MC 발송 사전 검증](https://jhheo51-arch.github.io/togo-hyundaiautoever/mc-review-20261208-v1/?guide=1&v=20261208-2) | 버전 번호만 수정하면 계속 보류되는지, 본문 재생성 후 통과하는지 | [실제 CRM 조회, 동의와 견적 변경 후 서버 승인 차단](salesforce/MC_README.md) |
-| [2. 시승 안내 명단 대조](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/?guide=1&v=20261208-2) | 고객별 수정안, 최신 예약 대조, 통과 후 예약 변경에 따른 이전 판정 거절 | [표준 Contact, 실제 REST 수신, 실패 후 재전송과 중복 방지](salesforce/TD_INBOUND.md) |
-| [3. 법인별 변경 영향 검사](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/?guide=1&v=20261208-2) | 일본 변경이 인도네시아를 바꾸면 전체 보류, 수정 후 재검사와 최초 근거 보존 | [Apex 규칙 실행, 실제 레코드 대조와 오래된 판정 확정 차단](salesforce/CI_README.md) |
+| [1. MC 발송 사전 검증](https://jhheo51-arch.github.io/togo-hyundaiautoever/mc-review-20261208-v1/?v=20261208-3) | 버전 번호만 수정하면 계속 보류되는지, 본문 재생성 후 통과하는지 | [실제 CRM 조회, 동의와 견적 변경 후 서버 승인 차단](salesforce/MC_README.md) |
+| [2. 시승 안내 명단 대조](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/?v=20261208-3) | 고객별 수정안, 최신 예약 대조, 통과 후 예약 변경에 따른 이전 판정 거절 | [표준 Contact, 실제 REST 수신, 실패 후 재전송과 중복 방지](salesforce/TD_INBOUND.md) |
+| [3. 법인별 변경 영향 검사](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/?v=20261208-3) | 일본 변경이 인도네시아를 바꾸면 전체 보류, 수정 후 재검사와 최초 근거 보존 | [Apex 규칙 실행, 실제 레코드 대조와 오래된 판정 확정 차단](salesforce/CI_README.md) |
+
+**미리보기 개선 확인 (2026-12-08):** 처음 열 때 안내창이 화면을 가리지 않으며 하단에서 체험 순서와 Salesforce 구현 근거를 따로 엽니다. 2번은 문제가 된 고객과 예약, 3번은 명세 밖 변경이 발생한 법인과 전후 시각을 보류 사유에 표시합니다. 기존 자동 검사 26개, 세 화면의 수정 후 재검사와 최초 보류 이력 보존을 확인했습니다. 소개와 세 화면의 데스크톱 5개 크기 및 모바일 2개 크기, 총 28개 초기 화면 조합을 확인했습니다. 데스크톱은 페이지 스크롤이 없고 모바일은 가로 넘침 없이 세로로 이어집니다. Salesforce 서버 코드는 이번 공개 안내 개선에서 변경하지 않았습니다.
 
 세 연결판 모두 구현되어 있습니다. 화면은 **Visualforce와 HTML/CSS/JavaScript**, 서버 검사와 저장은 **Apex와 Salesforce 객체**로 구성했습니다. LWC 구현은 아닙니다. Salesforce 연결판 상단에서도 세 아이템을 이동할 수 있습니다. 외부 방문자에게 개발 조직 로그인 권한을 제공하지 않으며, 소스와 검증 기록을 공개합니다.
 

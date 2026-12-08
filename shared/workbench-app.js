@@ -5,6 +5,7 @@ const marketName={JP:'일본',ID:'인도네시아'},zones={JP:'Asia/Tokyo',ID:'A
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=r=>r&&Number.isFinite(Date.parse(r.scheduled_local))?new Intl.DateTimeFormat('en-GB',{timeZone:zones[r.market],hour:'2-digit',minute:'2-digit'}).format(new Date(r.scheduled_local)):'없음';
 const badge=(label,hold=false)=>'<span class="badge '+(hold?'hold':'pass')+'">'+esc(label)+'</span>';
+const issueLabel=issue=>({'CRM 초과':'원본에 없는 CRM 예약','CRM 누락':'CRM에 없는 원본 예약'}[issue.type]||issue.type);
 const stateRows=s=>isRelease?s.candidate:s.baseline;
 const rounds=[],rejections=[];
 let rejected=false;
@@ -41,12 +42,12 @@ function renderDrive(r){
  if(r.total===null){$('tableArea').innerHTML='<div class="inline-error"><h3>명단 대조를 확정할 수 없습니다</h3><p>'+esc(r.errors.join(', '))+'</p><p>원본의 빈 목록을 취소 또는 정상 0건으로 해석하지 않습니다.</p></div>';}
  else $('tableArea').innerHTML=visible.length?table(['예약 / 고객','딜러 원본','CRM 후보','대조 결과','안내 판정'],visible.map(k=>{
   const a=state.dealer.find(x=>E.key(x)===k),b=state.baseline.find(x=>E.key(x)===k),row=a||b,c=customerFor(row,r),issue=r.issues.find(i=>i.key===k);
-  return tr([rowButton(k,row.reservation_id)+'<small>고객 '+esc(row.customer_id)+'</small>',esc(time(a)),esc(time(b)),esc(issue?.type||'예약 일치'),badge(c?.held?'고객 보류':'안내 후보',c?.held)],k===selectedKey);
+  return tr([rowButton(k,row.reservation_id)+'<small>고객 '+esc(row.customer_id)+'</small>',esc(time(a)),esc(time(b)),esc(issue?issueLabel(issue):'예약 일치'),badge(c?.held?'고객 보류':'안내 후보',c?.held)],k===selectedKey);
  })):'<p class="empty">이 조건에 해당하는 예약이 없습니다.</p>';
  const a=(state.dealer||[]).find(x=>E.key(x)===selectedKey),b=state.baseline.find(x=>E.key(x)===selectedKey),row=a||b,c=row&&customerFor(row,r);
  $('rowDetail').innerHTML=row?'<h3>'+esc(row.reservation_id)+' 예약 근거</h3>'+pair(a,b)+'<p class="table-note">'+(r.total===null?'불완전한 원본 / 대조 결과 미확정':c?.held?'선택 예약이 일치해도 같은 법인 고객의 다른 예약에 오류가 있으면 안내를 보류합니다.':'예약 ID, 고객 ID와 현지 시각이 일치합니다. 최종 명단은 전체 재검사 후 확정합니다.')+'</p>':'<p class="empty">예약을 선택해 근거를 확인하세요.</p>';
  $('inspectorTitle').textContent=row?'고객 '+row.customer_id+' / 조치 검토':'원본 확인';
- const own=c?.issues.map(i=>(i.before||i.after).reservation_id+' '+i.type).join(', ');
+ const own=c?.issues.map(i=>(i.before||i.after).reservation_id+' / '+issueLabel(i)).join(', ');
  $('inspectorEvidence').innerHTML='<div class="customer-line"><span>고객 안내 판정</span>'+badge(r.total===null?'확인 필요':!row?'선택 없음':c?.held?'보류':'안내 후보',r.total===null||c?.held)+'</div>'+
   '<div class="customer-line"><span>고객의 예약 키</span><strong>'+esc(c?.reservationKeys?.map(k=>k.split('/')[2]).join(', ')||'미확인')+'</strong></div>'+
   '<p class="hold-note">'+esc(r.errors[0]||own||(c?.held?'다른 예약의 오류 확인 필요':'일치한 예약을 안내 후보로 유지합니다.'))+'</p>'+
@@ -110,6 +111,10 @@ function render(){const r=inspectNow();
   isRelease?r.checks.find(c=>!c.pass)?.title+' / '+(r.checks.find(c=>!c.pass)?.detail||''):
   r.errors[0]|| (r.issues.length?'오류 고객의 모든 예약 안내를 보류합니다. 정상 고객과 구분해 검토하세요.':'예약 ID, 고객과 시각 확인 완료. 확정 명단을 저장할 수 있습니다.');
  if(isRelease&&ready)$('reasonTitle').textContent='동일 입력, 예정 변경과 원본 일치 확인. 실제 배포는 별도 승인 대상입니다.';
+ if(!dirty&&!ready&&!r.errors.length){
+  if(isRelease&&r.inputComparable&&r.disallowed.length){const issue=r.disallowed[0];$('reasonTitle').textContent=marketName[issue.market]+' '+issue.key.split('/')[2]+': 현행 '+time(issue.before)+', 변경안 '+time(issue.after)+'. 명세 밖 변경이므로 수정안을 검토하세요.';}
+  else if(!isRelease&&r.issues.length){const issue=r.issues[0],row=issue.before||issue.after;$('reasonTitle').textContent='고객 '+row.customer_id+'의 '+row.reservation_id+': '+issueLabel(issue)+'. 해당 고객의 수정안을 검토하세요.';}
+ }
  const stale=dirty&&['통과','배포 가능'].includes(rounds.at(-1).verdict);if(stale){$('save').disabled=false;$('save').textContent='이전 판정으로 저장 시도';}
  if(rejected)$('reasonTitle').textContent='저장 거절: 검사 뒤 입력이 바뀌었습니다. 수정 후 전체 재검사가 필요합니다. (브라우저 모의 검사)';
  if(saved)$('reasonTitle').textContent='현재 회차를 JSON으로 저장했습니다. 실제 안내 또는 배포는 실행하지 않습니다.';
