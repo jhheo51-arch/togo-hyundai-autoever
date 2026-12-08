@@ -1,5 +1,5 @@
 'use strict';
-const BASE='https://github.com/jhheo51-arch/togo-hyundaiautoever/blob/master/crm-sql-lab/';
+const BASE='https://github.com/jhheo51-arch/togo-hyundai-autoever/blob/master/crm-sql-lab/';
 const KEY='crm-learning-room-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

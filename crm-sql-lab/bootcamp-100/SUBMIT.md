@@ -57,7 +57,7 @@
 
 GitHub 등록은 컴퓨터 파일을 온라인 저장소에 복사하는 일입니다. **로컬 저장만 했을 때는 GitHub에 자동으로 올라가지 않습니다.**
 
-1. 본인 GitHub 계정으로 로그인하고 [submissions 폴더](https://github.com/jhheo51-arch/togo-hyundaiautoever/tree/master/crm-sql-lab/bootcamp-100/submissions)를 엽니다.
+1. 본인 GitHub 계정으로 로그인하고 [submissions 폴더](https://github.com/jhheo51-arch/togo-hyundai-autoever/tree/master/crm-sql-lab/bootcamp-100/submissions)를 엽니다.
 2. 주소와 화면의 폴더 경로가 `crm-sql-lab/bootcamp-100/submissions`인지 확인합니다.
 3. Add file의 Upload files를 선택합니다. 메뉴 이름은 GitHub 화면에 따라 조금 다를 수 있습니다.
 4. 내 컴퓨터 submissions **안의** `001.sql`, 결과 파일, 학습기록 파일을 골라 올립니다. submissions 폴더 전체를 올려서 폴더 안에 같은 이름의 폴더가 또 생기지 않게 합니다.

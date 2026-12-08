@@ -6,7 +6,7 @@ Codex와 ChatGPT 구독 상태에 학습 접근을 의존하지 않도록 GitHub
 
 ## 문제 해결
 
-**[GitHub Pages 학습실 열기](https://jhheo51-arch.github.io/togo-hyundaiautoever/crm-sql-lab/learning-room/dist/)**
+**[GitHub Pages 학습실 열기](https://jhheo51-arch.github.io/togo-hyundai-autoever/crm-sql-lab/learning-room/dist/)**
 
 GitHub Pages가 master 브랜치의 파일을 제공합니다. 공개 주소이며 Codex 구독과 ChatGPT 로그인 없이 사용할 수 있습니다. 별도 서버나 API 키가 필요 없는 정적 HTML과 JavaScript이며 SQL은 브라우저에서 실행됩니다. GitHub 저장소와 Pages 설정을 유지하면 이 주소를 계속 사용할 수 있습니다. 영구적인 서비스 제공을 보장한다는 뜻은 아닙니다.
 
@@ -17,7 +17,7 @@ GitHub Pages가 master 브랜치의 파일을 제공합니다. 공개 주소이�
 3. 백업 가져오기에서 그 JSON 파일을 고릅니다. 이미 내용이 있는 문제는 덮어쓰지 않습니다.
 4. 문제를 열어 코드와 메모가 남아 있는지 확인합니다. 앞으로 새 주소를 즐겨찾기에 저장합니다.
 
-주소가 다르면 브라우저 저장 공간도 다릅니다. GitHub 서버에 개인 풀이가 자동 업로드되지는 않습니다. 기기를 옮길 때도 백업 파일을 사용합니다.
+Sites와 GitHub Pages처럼 호스트가 다르면 브라우저 저장 공간도 다릅니다. GitHub 서버에 개인 풀이가 자동 업로드되지는 않습니다. 기기를 옮길 때도 백업 파일을 사용합니다.
 
 ### 원본과 사본
 
@@ -54,3 +54,5 @@ node crm-sql-lab/learning-room/test-storage.cjs
 ### 앞으로 추진
 
 새 주소에서 첫 연습을 직접 실행하고 기존 기록이 있으면 백업을 가져옵니다. 코드, CSV와 학습기록을 내려받아 GitHub 제출 폴더에 등록합니다. 배포 파일을 변경한 뒤에는 Pages 배포 성공과 실제 SQL 실행을 다시 확인합니다.
+
+저장소 이름이 togo-hyundai-autoever로 바뀌어 GitHub Pages도 같은 이름의 경로를 사용합니다. 기존 Pages와 호스트(jhheo51-arch.github.io)가 같으므로 같은 브라우저의 학습 기록 키는 유지됩니다. 다른 기기나 Sites에서 옮길 때는 JSON 백업을 사용합니다.

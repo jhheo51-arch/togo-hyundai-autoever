@@ -10,7 +10,7 @@
 
 | 현재 상황 | 지금 할 첫 행동 하나 | 다음으로 넘어갈 조건 |
 |---|---|---|
-| SQL을 처음 봅니다 | [학습실](https://jhheo51-arch.github.io/togo-hyundaiautoever/crm-sql-lab/learning-room/dist/)의 첫 연습 시작을 누릅니다 | 표, 행과 열의 뜻을 말합니다 |
+| SQL을 처음 봅니다 | [학습실](https://jhheo51-arch.github.io/togo-hyundai-autoever/crm-sql-lab/learning-room/dist/)의 첫 연습 시작을 누릅니다 | 표, 행과 열의 뜻을 말합니다 |
 | 웹에서 001번을 시작합니다 | 첫 연습을 마친 뒤 001번 직접 풀기를 누릅니다 | customers가 고객 표임을 확인합니다 |
 | 컴퓨터에 설치해서 배우고 싶습니다 | [첫날 준비](bootcamp-100/START-HERE.md)의 설치 여부부터 확인합니다 | DB Browser에서 올바른 DB가 열립니다 |
 | 같은 개념에서 반복해서 틀립니다 | [작은 보충 문제](learning-room/support/README.md)에서 해당 개념 하나를 고릅니다 | 작은 결과를 설명한 뒤 원래 문제로 돌아옵니다 |
@@ -80,7 +80,7 @@ GitHub에서 풀이를 찾을 때는 직접 시도한 뒤에만 아래 위치를
 
 ### 7. 내 컴퓨터의 제출 폴더에 옮기기
 
-아래 경로는 모두 `togo-hyundaiautoever` 저장소 맨 위를 기준으로 합니다. `submissions`는 제출물 폴더라는 뜻이며, 없으면 탐색기에서 만듭니다. 정답 원본인 `solutions`에는 내 코드를 덮어쓰지 않습니다.
+아래 경로는 모두 `togo-hyundai-autoever` 저장소 맨 위를 기준으로 합니다. 기존에 받은 로컬 폴더 이름이 `togo-hyundaiautoever`여도 폴더 안 구조는 같습니다. `submissions`는 제출물 폴더라는 뜻이며, 없으면 탐색기에서 만듭니다. 정답 원본인 `solutions`에는 내 코드를 덮어쓰지 않습니다.
 
 | 종류 | 본인이 저장할 위치 | 최소 파일 |
 |---|---|---|
@@ -105,10 +105,10 @@ GitHub에서 풀이를 찾을 때는 직접 시도한 뒤에만 아래 위치를
 
 | 종류 | 처음 열 부모 폴더 | 새 파일 이름 칸의 예 |
 |---|---|---|
-| 기본 문제 | [bootcamp-100/submissions](https://github.com/jhheo51-arch/togo-hyundaiautoever/tree/master/crm-sql-lab/bootcamp-100/submissions) | 번호 폴더 없이 001.sql 등을 업로드 |
-| 재도전 | [retry/submissions](https://github.com/jhheo51-arch/togo-hyundaiautoever/tree/master/crm-sql-lab/learning-room/retry/submissions) | R01/README.md |
-| 보충 | [support/submissions](https://github.com/jhheo51-arch/togo-hyundaiautoever/tree/master/crm-sql-lab/learning-room/support/submissions) | M01/README.md |
-| 심화 | [advanced/submissions](https://github.com/jhheo51-arch/togo-hyundaiautoever/tree/master/crm-sql-lab/advanced/submissions) | A01/README.md |
+| 기본 문제 | [bootcamp-100/submissions](https://github.com/jhheo51-arch/togo-hyundai-autoever/tree/master/crm-sql-lab/bootcamp-100/submissions) | 번호 폴더 없이 001.sql 등을 업로드 |
+| 재도전 | [retry/submissions](https://github.com/jhheo51-arch/togo-hyundai-autoever/tree/master/crm-sql-lab/learning-room/retry/submissions) | R01/README.md |
+| 보충 | [support/submissions](https://github.com/jhheo51-arch/togo-hyundai-autoever/tree/master/crm-sql-lab/learning-room/support/submissions) | M01/README.md |
+| 심화 | [advanced/submissions](https://github.com/jhheo51-arch/togo-hyundai-autoever/tree/master/crm-sql-lab/advanced/submissions) | A01/README.md |
 
 1. 위 표의 **부모 폴더**를 엽니다. 이미 번호 폴더가 있다면 이 준비는 건너뜁니다.
 2. Add file의 Create new file을 선택합니다.

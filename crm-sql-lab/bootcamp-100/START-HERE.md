@@ -24,7 +24,7 @@
 
 ## 3. 교재를 내 컴퓨터에 준비하기
 
-1. [저장소 첫 화면](https://github.com/jhheo51-arch/togo-hyundaiautoever)을 엽니다.
+1. [저장소 첫 화면](https://github.com/jhheo51-arch/togo-hyundai-autoever)을 엽니다.
 2. Code 메뉴에서 Download ZIP을 선택합니다. ZIP은 여러 파일을 하나로 묶은 압축 파일입니다.
 3. 다운로드한 ZIP을 파일 탐색기에서 찾아 **모두 압축 풀기**를 합니다. 압축 파일 안에서 바로 공부하지 않습니다.
 4. 풀린 폴더에서 `crm-sql-lab`, 그 안에서 `bootcamp-100`을 엽니다. 지금 보고 있는 교재의 폴더입니다.

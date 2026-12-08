@@ -2,7 +2,7 @@
 
 **[문제 풀이, 정답 확인과 GitHub 등록 전체 순서](../STUDY-FLOW.md)** / [작은 보충 문제](support/README.md) / [프로젝트 실패 연습](../advanced/FAILURE-LAB.md)
 
-**[학습실 열기](https://jhheo51-arch.github.io/togo-hyundaiautoever/crm-sql-lab/learning-room/dist/)** / [원본과 배포 사본 위치](HOSTING.md)
+**[학습실 열기](https://jhheo51-arch.github.io/togo-hyundai-autoever/crm-sql-lab/learning-room/dist/)** / [원본과 배포 사본 위치](HOSTING.md)
 
 ## 문제 정의
 
