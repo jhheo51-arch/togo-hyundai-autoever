@@ -1,5 +1,7 @@
 # togo-hyundaiautoever
 
+**[SQL과 Salesforce CRM 학습실 열기](https://jhheo51-arch.github.io/togo-hyundaiautoever/crm-sql-lab/learning-room/dist/)**: Codex 구독 없이 사용하는 GitHub Pages 학습실입니다. SQL 첫 연습, 100문제와 심화 24과제를 제공합니다. [사용과 기록 저장 방법](crm-sql-lab/learning-room/README.md)
+
 ## 역할에 맞춘 세 가지 운영 화면
 
 **3번 법인별 변경 영향 검사도 Salesforce에 연결했습니다.** [연결판 실행법과 검증 결과](salesforce/CI_README.md)를 참고하세요. 실제 가상 예약 레코드에 현행 규칙과 변경 규칙을 실행하고, 일본 수정이 인도네시아 R3까지 바꾸면 전체를 보류합니다. 동결된 명세대로 수정 규칙을 재실행하고 재검사하면 기술 검증을 통과합니다. 통과 후 별도 요청으로 결과가 바뀌면 서버가 이전 판정의 확정을 거절하며, 최초 보류와 거절 이력은 남습니다. 실제 운영 배포는 수행하지 않습니다. 이제 세 아이템 모두 Developer Edition의 실제 레코드, 서버 판정과 영구 이력을 갖춘 실습입니다. 업무 자료와 규칙은 가상이며 실제 회사 시스템이나 현업 효과를 검증한 것은 아닙니다.

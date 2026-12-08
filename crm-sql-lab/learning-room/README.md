@@ -1,6 +1,6 @@
 # CRM 개발 학습실
 
-**[학습실 열기](https://crm-sql-learning-room-20261208.sooyeon-jun-0389.chatgpt.site)** / [원본과 배포 사본 위치](HOSTING.md)
+**[학습실 열기](https://jhheo51-arch.github.io/togo-hyundaiautoever/crm-sql-lab/learning-room/dist/)** / [원본과 배포 사본 위치](HOSTING.md)
 
 ## 문제 정의
 
@@ -90,3 +90,10 @@ Python 표준 라이브러리로 교재를 읽어 `dist/course.json`을 생성�
 - `test-sql.cjs`: 70개 기대 결과와 조회 제한 검사
 - `dist/`: 브라우저에 전달할 생성 결과와 실행 파일
 - `../advanced/`: 심화 안내, 프로젝트 명세와 가상 반례 자료
+
+
+## 화면 구성
+
+사용자가 제공한 관리 화면 이미지를 참고해 짙은 남색 단원 메뉴, 밝은 작업 영역, 파랑과 청록 계열의 시작 카드 세 개, 탭과 흰색 단원 목록을 적용했습니다. 첫 연습, 문제 풀이, 심화 과정으로 각각 이동하고 SQL 기초와 Salesforce 개발 목록을 고를 수 있습니다. 모바일에서는 카드를 세로로 배치하고 단원 메뉴는 가로 스크롤로 사용합니다. 예시 이미지의 로고, 계정과 업무 콘텐츠는 사용하지 않았습니다.
+
+첫 연습 실행, 과정 필터 10개와 Salesforce 3개, 모바일 390px 가로 넘침 없음, 기존 SQL 70개와 초보자 안내 검사를 확인했습니다. 새 기본 주소는 GitHub Pages이며 기존 Sites는 이전 배포본입니다.
