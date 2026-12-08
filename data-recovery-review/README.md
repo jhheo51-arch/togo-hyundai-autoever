@@ -4,7 +4,7 @@
 
 해외법인 CRM 운영자는 상담 누락을 재전송한 뒤 자료가 모두 맞는지 검사하고, 완료하거나 현지 확인을 요청한 이유를 다음 업무에서도 찾아야 합니다. 단순 건수 일치나 재전송 성공만으로 마감하면, 잘못된 접수 또는 마감 뒤 도착한 자료를 놓칠 수 있습니다.
 
-이 화면은 CRM Channel Monitor를 `togo-hyundaiautoever`의 **4 데이터 복구**로 통합한 개인 실습입니다. 실제 회사의 업무 규칙이나 운영 데이터가 아닙니다.
+이 화면은 CRM Channel Monitor를 `togo-hyundai-autoever`의 **4 데이터 복구**로 통합한 개인 실습입니다. 실제 회사의 업무 규칙이나 운영 데이터가 아닙니다.
 
 ## 문제 해결
 
@@ -52,7 +52,7 @@ python -m http.server 4340 --bind 127.0.0.1
 
 기존 로컬 작업의 미푸시 변경도 포함한 Git 전체 이력은 삭제 전 별도의 로컬 bundle로 백업했습니다. 미푸시 Salesforce 실습 코드는 이 공개 사본에 섞지 않았고, 기존 로컬 체크아웃도 삭제하지 않았습니다.
 
-2026-12-08에 [PR #1](https://github.com/jhheo51-arch/togo-hyundaiautoever/pull/1)을 검토하고 `master`에 병합했습니다(커밋 `7dfb048`). 병합 전후 GitHub 자동 검사가 통과했습니다. 기존 CRM Channel Monitor 원격 저장소는 본인 재인증 후 삭제됐으며 GitHub API의 404 응답으로 확인했습니다. 공개 원본 사본, 로컬 체크아웃과 전체 Git 이력 백업은 보존했습니다.
+2026-12-08에 [PR #1](https://github.com/jhheo51-arch/togo-hyundai-autoever/pull/1)을 검토하고 `master`에 병합했습니다(커밋 `7dfb048`). 병합 전후 GitHub 자동 검사가 통과했습니다. 기존 CRM Channel Monitor 원격 저장소는 본인 재인증 후 삭제됐으며 GitHub API의 404 응답으로 확인했습니다. 공개 원본 사본, 로컬 체크아웃과 전체 Git 이력 백업은 보존했습니다.
 
 ## 결과 검토
 

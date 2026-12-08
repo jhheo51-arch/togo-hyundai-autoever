@@ -37,6 +37,10 @@ private class TDReviewControllerTest {
         Map<String,Object> request=new Map<String,Object>{'batchId'=>batch,'reviewId'=>reviewId(state)};
         call('confirm',request);call('confirm',request);
         System.assertEquals(1,[SELECT COUNT() FROM TD_Review__c WHERE Batch__c=:batch AND Kind__c='Confirmation']);
+        TD_Batch__c linked=[SELECT Campaign__c FROM TD_Batch__c WHERE Id=:batch];
+        System.assertNotEquals(null,linked.Campaign__c);
+        System.assertEquals(1,[SELECT COUNT() FROM Campaign WHERE Id=:linked.Campaign__c AND IsActive=false]);
+        System.assertEquals(2,[SELECT COUNT() FROM CampaignMember WHERE CampaignId=:linked.Campaign__c AND Status='검토 완료']);
         System.assertEquals(first.Payload__c,[SELECT Payload__c FROM TD_Review__c WHERE Id=:first.Id].Payload__c);
         System.assertEquals(5,((List<Object>)call('read',new Map<String,Object>{'batchId'=>batch}).get('history')).size());
         }
@@ -50,6 +54,7 @@ private class TDReviewControllerTest {
         state=call('confirm',new Map<String,Object>{'batchId'=>batch,'reviewId'=>passed});
         System.assert(((String)state.get('message')).startsWith('서버 확정 거절'));
         System.assertEquals(0,[SELECT COUNT() FROM TD_Review__c WHERE Batch__c=:batch AND Kind__c='Confirmation']);
+        System.assertEquals(null,[SELECT Campaign__c FROM TD_Batch__c WHERE Id=:batch].Campaign__c);
         System.assertEquals(1,[SELECT COUNT() FROM TD_Review__c WHERE Batch__c=:batch AND Kind__c='Rejected']);
         // ABA: even if a field changes back, the old validation must remain invalid.
         r.Scheduled__c=original;update r;
@@ -104,6 +109,20 @@ private class TDReviewControllerTest {
         call('confirm',new Map<String,Object>{'batchId'=>second,'reviewId'=>passed});
         System.assertEquals(0,[SELECT COUNT() FROM TD_Review__c WHERE Kind__c='Confirmation']);
         Boolean blocked=false;try{call('deleteEverything',new Map<String,Object>());}catch(Exception ex){blocked=true;}System.assert(blocked);
+        }
+    }
+    @IsTest static void unrelatedCampaignCannotReceiveConfirmedContacts() {
+        System.runAs(new User(Id=UserInfo.getUserId())) {
+            Id batch=batchId(create());fix(batch);
+            Map<String,Object> state=call('review',new Map<String,Object>{'batchId'=>batch});
+            Campaign unrelated=new Campaign(Name='다른 작업의 캠페인',IsActive=false);
+            insert unrelated;
+            update new TD_Batch__c(Id=batch,Campaign__c=unrelated.Id);
+            Boolean denied=false;
+            try {call('confirm',new Map<String,Object>{'batchId'=>batch,'reviewId'=>reviewId(state)});} catch(Exception ex) {denied=true;}
+            System.assert(denied);
+            System.assertEquals(0,[SELECT COUNT() FROM CampaignMember WHERE CampaignId=:unrelated.Id]);
+            System.assertEquals(0,[SELECT COUNT() FROM TD_Review__c WHERE Batch__c=:batch AND Kind__c='Confirmation']);
         }
     }
 }

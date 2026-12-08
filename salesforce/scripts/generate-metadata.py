@@ -21,6 +21,7 @@ field('TD_Batch__c','Complete__c','Checkbox','<defaultValue>true</defaultValue>'
 field('TD_Batch__c','Demo__c','Checkbox','<defaultValue>true</defaultValue>')
 field('TD_Batch__c','Scope__c','Text','<length>80</length>')
 field('TD_Batch__c','Target_Date__c','Date')
+field('TD_Batch__c','Campaign__c','Lookup','<referenceTo>Campaign</referenceTo><relationshipLabel>시승 검토 작업</relationshipLabel><relationshipName>TDReviewBatches</relationshipName><deleteConstraint>Restrict</deleteConstraint>')
 for obj, relation in [('TD_Reservation__c','Reservations'),('TD_Review__c','Reviews'),('TD_Inbound__c','InboundEvents')]:
     field(obj,'Batch__c','MasterDetail',f'<referenceTo>TD_Batch__c</referenceTo><relationshipLabel>{relation}</relationshipLabel><relationshipName>{relation}</relationshipName><reparentableMasterDetail>false</reparentableMasterDetail><writeRequiresMasterRead>false</writeRequiresMasterRead>')
 for name, size in [('Source__c',20),('Customer_Key__c',80),('Reservation_Key__c',80),('Exclusion_Reason__c',255)]:
@@ -57,8 +58,10 @@ for name,write in [('TD_Viewer',False),('TD_Operator',True)]:
         for f in (base/f'objects/{obj}/fields').glob('*.xml'):
             fieldname=f.name.split('.')[0]
             if fieldname=='Batch__c': continue
-            body+=f'<fieldPermissions><editable>{flag}</editable><field>{obj}.{fieldname}</field><readable>true</readable></fieldPermissions>'
+            field_editable=flag if fieldname!='Campaign__c' else 'false'
+            body+=f'<fieldPermissions><editable>{field_editable}</editable><field>{obj}.{fieldname}</field><readable>true</readable></fieldPermissions>'
     body+='<objectPermissions><allowCreate>'+str(write).lower()+'</allowCreate><allowDelete>false</allowDelete><allowEdit>'+str(write).lower()+'</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Contact</object><viewAllRecords>false</viewAllRecords></objectPermissions>'
+    body+='<objectPermissions><allowCreate>'+str(write).lower()+'</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Campaign</object><viewAllRecords>false</viewAllRecords></objectPermissions>'
     for f in ['TD_Customer_Key__c','TD_Demo__c']:body+=f'<fieldPermissions><editable>{str(write).lower()}</editable><field>Contact.{f}</field><readable>true</readable></fieldPermissions>'
     if write:body+='<classAccesses><apexClass>TDInboundService</apexClass><enabled>true</enabled></classAccesses>'
     body=''.join(m.group(0) for tag in ['classAccesses','customPermissions','fieldPermissions','label','objectPermissions','pageAccesses'] for m in re.finditer(f'<{tag}>.*?</{tag}>',body))

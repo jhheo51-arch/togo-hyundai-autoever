@@ -121,8 +121,9 @@ public with sharing class TDReviewController {
             } else {
                 String requestKey=String.valueOf(batchId)+':'+reviewId;
                 List<TD_Review__c> existing=[SELECT Id FROM TD_Review__c WHERE Request_Key__c=:requestKey LIMIT 1];
+                ensureCampaign(batch,e);
                 if (existing.isEmpty()) log(batch,'Confirmation','확정',e,reviewId,null);
-                message=existing.isEmpty() ? 'Salesforce에 확정 명단과 근거를 저장했습니다. 실제 안내는 발송하지 않습니다.' : '이미 저장한 확정입니다. 중복 생성하지 않았습니다.';
+                message=existing.isEmpty() ? '확정 명단과 근거를 저장하고 표준 Campaign에 검토 완료 고객을 연결했습니다. 실제 안내는 발송하지 않습니다.' : '이미 저장한 확정입니다. Campaign과 고객을 중복 생성하지 않았습니다.';
             }
         }
         Map<String,Object> result=readState(batchId);
@@ -130,7 +131,7 @@ public with sharing class TDReviewController {
         return JSON.serialize(result);
     }
     private static TD_Batch__c getBatch(Id id) {
-        return [SELECT Id,Name,Revision__c,Complete__c,Demo__c,Scope__c,Target_Date__c,Fail_Next_Receive__c FROM TD_Batch__c WHERE Id=:id];
+        return [SELECT Id,Name,Revision__c,Complete__c,Demo__c,Scope__c,Target_Date__c,Fail_Next_Receive__c,Campaign__c FROM TD_Batch__c WHERE Id=:id];
     }
     private static Map<String,TD_Reservation__c> indexRows(List<TD_Reservation__c> rows,String source) {
         Map<String,TD_Reservation__c> result=new Map<String,TD_Reservation__c>();
@@ -187,6 +188,29 @@ public with sharing class TDReviewController {
         if(kind=='Confirmation') row.Request_Key__c=String.valueOf(b.Id)+':'+reviewId;
         writingHistory=true;
         try { insert row; } finally { writingHistory=false; }
+    }
+    private static void ensureCampaign(TD_Batch__c batch, Evaluation e) {
+        if (!batch.Demo__c || batch.Scope__c!='JP/J01') throw new ReviewException('가상 일본 시승 작업만 Campaign에 연결합니다.');
+        Set<Id> contacts=new Set<Id>();
+        for(TD_Reservation__c row:e.rows) if(row.Source__c=='CRM' && row.Included__c) contacts.add(row.Contact__c);
+        if(contacts.isEmpty() || contacts.contains(null)) throw new ReviewException('Campaign에 연결할 Contact가 없습니다.');
+        Id campaignId=batch.Campaign__c;
+        String expectedName='시승 안내 검토 '+batch.Name+' / '+String.valueOf(batch.Id);
+        if(campaignId==null) {
+            Campaign campaign=new Campaign(Name=expectedName,IsActive=false,Status='Planned',Description='가상 시승 명단 검토 완료. 실제 안내 발송 또는 Marketing Cloud 연계 없음.');
+            insert campaign;campaignId=campaign.Id;
+            insert new CampaignMemberStatus(CampaignId=campaignId,Label='검토 완료',HasResponded=false,IsDefault=false,SortOrder=3);
+            update new TD_Batch__c(Id=batch.Id,Campaign__c=campaignId);
+            batch.Campaign__c=campaignId;
+        } else {
+            List<Campaign> linked=[SELECT Id,Name,IsActive FROM Campaign WHERE Id=:campaignId LIMIT 1];
+            if(linked.size()!=1 || linked[0].Name!=expectedName || linked[0].IsActive) throw new ReviewException('작업에 연결된 가상 Campaign을 확인할 수 없습니다.');
+        }
+        Set<Id> existing=new Set<Id>();
+        for(CampaignMember member:[SELECT ContactId FROM CampaignMember WHERE CampaignId=:campaignId AND ContactId IN :contacts]) existing.add(member.ContactId);
+        List<CampaignMember> members=new List<CampaignMember>();
+        for(Id contactId:contacts) if(!existing.contains(contactId)) members.add(new CampaignMember(CampaignId=campaignId,ContactId=contactId,Status='검토 완료'));
+        if(!members.isEmpty()) insert members;
     }
     public static void recordInbound(Id batchId,String decision,String detail) {
         requireOperator();TD_Batch__c b=getBatch(batchId);log(b,'Inbound',decision,evaluate(b),null,detail);

@@ -55,6 +55,7 @@
   $('apply').disabled=!data.canOperate;
   $('cancelPlan').disabled=!data.canOperate;$('exportHistory').disabled=false;
   $('correction').innerHTML=plan?'<h3>고객 '+esc(plan.customer)+' 수정안</h3><p>현재 후보: '+esc(plan.crm.map(x=>x.Reservation_Key__c+' '+at(x)).join(', ')||'없음')+'</p><p>반영 후: '+esc(plan.dealer.map(x=>x.Reservation_Key__c+' '+at(x)).join(', ')||'없음')+'</p><small>제외 사유와 수정 전 근거를 서버에 저장합니다.</small>':'<p>'+esc(message||(data.currentConfirmationId?'확정 명단을 저장했습니다. 검사 이력에서 당시 예약과 근거를 확인하세요.':data.canConfirm?'최신 예약의 서버 검사를 통과했습니다. 안내 명단을 확정하세요.':'수정안을 검토하고 반영한 뒤 전체 재검사하세요.'))+'</p>';
+  if(b.Campaign__c)$('correction').insertAdjacentHTML('beforeend','<p class="source-meta">검토 명단: <a href="'+esc(data.contactBaseUrl+'/lightning/r/Campaign/'+b.Campaign__c+'/view')+'" target="_blank" rel="noopener">표준 Campaign 열기</a> / 실제 안내 발송 없음</p>');
   $('review').disabled=!data.canOperate;$('save').disabled=!data.canOperate||data.latestReview?.Decision__c!=='통과';
   $('save').textContent=data.currentConfirmationId?'확정 기록 다시 확인':data.canConfirm?'안내 명단 확정 저장':data.latestReview?.Decision__c==='통과'?'이전 통과로 확정 시도':'안내 명단 확정 저장';
   $('changeSource').hidden=!data.canConfirm||!data.canOperate;$('changeSource').disabled=false;
@@ -76,7 +77,7 @@
   $('failNext').disabled=!data.canOperate;$('failNext').textContent=data.batch.Fail_Next_Receive__c?'실패 실습 취소':'다음 수신 실패 실습';
   const select='<label class="sr-only" for="inboundSelect">수신 이벤트</label><select id="inboundSelect">'+events.map(x=>'<option value="'+esc(x.Id)+'" '+(x.Id===inboundId?'selected':'')+'>'+esc(x.External_Event_Id__c+' / '+labels[x.Status__c]+' / '+x.Attempts__c+'회')+'</option>').join('')+'</select>';
   $('inboundData').innerHTML=selectedEvent?'<div class="history-tools">'+select+'<button id="retryInbound" '+(selectedEvent.Status__c!=='Failed'||!data.canReceive?'disabled':'')+'>실패 입력 서버 재처리</button></div>'+table(['예약 / 외부 버전','수신 상태','요청 횟수'],[[esc(selectedEvent.Reservation_Key__c+' / '+selectedEvent.Version__c+'판'),esc(labels[selectedEvent.Status__c]),esc(selectedEvent.Attempts__c+'회')]])+'<div class="inbound-proof"><p><b>최근 처리</b> '+esc(selectedEvent.Message__c)+'</p><p><b>최초 실패</b> '+esc(selectedEvent.First_Error__c||'없음')+'</p></div><p class="table-note">같은 이벤트 ID와 내용의 재수신은 예약을 늘리지 않습니다. 최근 50개 이벤트를 표시하며 처리 결과는 검사 이력에도 남습니다.</p>':'<p class="empty">외부 수신 기록이 없습니다. 별도 발신기에서 이 작업으로 예약을 보내세요.</p><p class="source-meta">새 실습은 표준 Contact와 연결됩니다. 기존 작업은 Contact 연결 후 재검사하세요.</p>';
-  $('inboundData').insertAdjacentHTML('beforeend','<p class="table-note"><a href="https://github.com/jhheo51-arch/togo-hyundaiautoever/blob/master/salesforce/TD_INBOUND.md" target="_blank" rel="noopener">외부 발신기 실행 안내</a> / 외부 재전송과 저장된 실패 입력의 서버 재처리를 구분합니다.</p>');
+  $('inboundData').insertAdjacentHTML('beforeend','<p class="table-note"><a href="https://github.com/jhheo51-arch/togo-hyundai-autoever/blob/master/salesforce/TD_INBOUND.md" target="_blank" rel="noopener">외부 발신기 실행 안내</a> / 외부 재전송과 저장된 실패 입력의 서버 재처리를 구분합니다.</p>');
   if($('inboundSelect'))$('inboundSelect').onchange=()=>{inboundId=$('inboundSelect').value;renderInbound();};
   if($('retryInbound'))$('retryInbound').onclick=()=>run('retryInbound',{receiptId:inboundId});
  }
