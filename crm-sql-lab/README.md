@@ -30,7 +30,7 @@
 
 **100문제 다음에는 [심화 과정 24과제와 프로젝트 2개](advanced/README.md)를 진행합니다.** [첫 파일 만들기](advanced/FIRST-STEPS.md), [프로젝트 1: 딜러 원본 검수](advanced/projects/P1.md), [프로젝트 2: Salesforce 검수와 후속 작업](advanced/projects/P2.md), [완료 관문](advanced/READINESS.md)을 제공합니다. 구현할 과제와 가상 입력을 준비한 상태이며 수료만으로 실무 투입을 보장하지 않습니다.
 
-**SQL을 처음 시작한다면 [100문제 부트캠프](bootcamp-100/README.md)부터 진행하세요.** SQL 70문제, SOQL 10문제, Apex 20문제에 설치 안내, 가상 데이터베이스, 힌트, 정답, 실행 결과, 진도표와 제출 방법을 제공합니다. 첫날은 [시작 안내](bootcamp-100/START-HERE.md)에서 데이터 파일을 열고 001번을 풉니다.
+**SQL을 처음 시작한다면 [100문제 부트캠프](bootcamp-100/README.md)부터 진행하세요.** SQL 70문제, SOQL 10문제, Apex 20문제에 설치 안내, 가상 데이터베이스, 힌트, 정답, 실행 결과, 진도표와 제출 방법을 제공합니다. 첫날은 [통합 안내](STUDY-FLOW.md)에서 웹 학습과 로컬 설치 중 한 경로를 선택하고 001번을 풉니다.
 
 처음 배우는 분은 위의 100문제 과정을 기본 경로로 사용합니다. [첫날 실행과 저장](bootcamp-100/START-HERE.md), [매일 공부하고 GitHub에 등록하는 법](bootcamp-100/SUBMIT.md), [현대오토에버 CRM 직무와의 연결](bootcamp-100/WHY-CRM.md)을 순서대로 필요할 때 읽습니다.
 
