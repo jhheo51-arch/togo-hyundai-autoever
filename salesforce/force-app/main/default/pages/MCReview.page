@@ -1,0 +1,49 @@
+<apex:page controller="MCReviewController" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+<html lang="ko"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>발송 사전 검증 | 캠페인 QA</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous"/>
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"/>
+<link rel="stylesheet" href="{!URLFOR($Resource.TDBrand)}"/>
+<style>.scenario-control select{width:170px}.scenario-control button{font-size:14px;min-height:36px;padding:4px 10px}#metadata{font-size:14px;min-height:36px}#actions #contextAction{grid-column:1/-1;margin-top:0;order:3}#actions #review{order:4}#actions #sync,#actions #repair{order:1}#actions #generate{order:2}#actions.has-stale #contextAction,#actions.has-stale #review{grid-column:auto;font-size:16px}#nextAction{display:none}@media(max-width:750px){.scenario-control{flex-wrap:wrap}.scenario-control select{width:160px;flex:1}}</style><style>@media(min-width:1100px) and (max-height:800px){#history .history-summary{margin:6px 0}#history .history-proof{padding:6px 0}#history .history-exclusion{margin-top:6px;padding-top:6px}}</style></head><body><div class="app-shell">
+<header class="topbar"><b>마케팅 운영</b><span>실제 CRM / 가상 MC</span><div class="scenario-control"><label for="scenario">가상 사례</label><select id="scenario"></select><button id="reload">서버 조회</button><button id="newDemo">새 실습</button></div></header>
+<main>
+<div class="heading"><div><h1>발송 사전 검증</h1><p>도쿄 전시장 방문 후 견적 안내</p></div><div class="metrics" id="metrics"></div></div>
+<div class="context"><span>이메일 / 도쿄 / Developer Edition</span><span id="stamp"></span></div>
+<div class="workspace">
+<section class="panel audience">
+<div class="panel-heading"><h2>대상자 대조</h2><span id="audienceCount">대조 2명</span></div>
+<label for="filter" class="sr-only">검증 결과 필터</label>
+<select id="filter"><option>전체</option><option>발송 보류</option><option>검증 불가</option><option value="문구 불일치">콘텐츠 불일치</option><option>정상 제외</option></select>
+<div id="roster"></div>
+<div class="audience-help"><h3>대상자 선정 조건</h3><div id="eligibility"></div><small>방문 완료와 이메일 수신 동의를 모두 충족해야 합니다.</small></div>
+</section>
+<div class="middle">
+<section class="panel distribution">
+<div class="panel-heading"><h2>최근 검증 결과</h2></div>
+<div class="chart-summary"><div class="donut" id="donut" role="img"><div><strong id="held"></strong><span id="donutLabel">보류 고객</span></div></div>
+<div id="legend" class="legend"></div></div>
+<small id="chartBasis"></small>
+</section>
+<section class="verdict" id="verdict" aria-live="polite">
+<div class="verdict-heading"><h2 id="outcome"></h2><small>캠페인 상태</small></div>
+<p id="reasonTitle"></p><p id="explain"></p>
+<p id="nextAction"></p>
+<div id="actions"><button id="contextAction" hidden="hidden"></button><button id="repair" hidden="hidden" aria-describedby="nextAction"></button><button id="sync" aria-describedby="nextAction" title="CRM 최신 견적을 MC 개인화 입력에 반영">1. MC 입력 갱신</button><button id="generate" aria-describedby="nextAction">2. 이메일 재생성</button><button id="review" aria-describedby="nextAction">3. 재검증 실행</button></div>
+<div id="sourceChanges" hidden="hidden"><button id="withdrawConsent">동의 철회 수신</button><button id="newQuote">새 견적 수신</button></div><button id="restoreConsent" hidden="hidden">실습 동의 복원</button>
+</section>
+</div>
+<section class="panel detail">
+<div class="tabs" role="tablist" aria-label="작업 보기"><button id="compareTab" role="tab" aria-controls="comparison" aria-selected="true">콘텐츠 대조</button><button id="historyTab" role="tab" aria-controls="historyView" aria-selected="false" tabindex="-1">검증 이력</button></div>
+<div id="comparison" role="tabpanel" aria-labelledby="compareTab">
+<div class="panel-heading"><h2 id="detailTitle"></h2><span id="workStatus">현재 작업본</span></div><p id="identity"></p><p id="expiryNote" role="status"></p><div id="evidence"></div><div id="draft"></div><button id="metadata">견적 버전만 맞추기 (반례)</button>
+</div>
+<div id="historyView" role="tabpanel" aria-labelledby="historyTab" hidden="hidden">
+<div class="panel-heading"><h2>회차별 검증 기록</h2><button id="download" class="text-button">이력 저장</button></div>
+<label class="sr-only" for="roundSelect">검증 회차 선택</label><div class="history-selectors"><select id="roundSelect"></select><label class="sr-only" for="historyRecord">기록의 대상자</label><select id="historyRecord"></select></div><div id="history"></div>
+</div>
+</section>
+</div>
+<footer><span>Salesforce 실제 CRM 레코드 / 가상 MC 명단과 이메일 / 발송 없음</span><span>검증과 승인 이력은 서버 보관</span></footer>
+</main></div><script>window.sfInvoke=function(action,payload){return new Promise(function(resolve,reject){Visualforce.remoting.Manager.invokeAction('{!$RemoteAction.MCReviewController.command}',action,JSON.stringify(payload||{}),function(value,event){if(event.status){resolve(JSON.parse(value));}else{reject(new Error('Salesforce 요청 실패. 권한 또는 원본 상태를 확인하세요.'));}},{escape:false,timeout:30000});});};</script><script src="{!URLFOR($Resource.MCLive)}"></script></body></html>
+</apex:page>
