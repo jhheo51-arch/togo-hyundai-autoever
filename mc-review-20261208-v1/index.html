@@ -4,24 +4,24 @@
 <title>발송 사전 검증 | 캠페인 QA</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261208-6">
+<link rel="stylesheet" href="style.css?v=20261208-7">
 </head><body><div class="app-shell">
-<header class="topbar"><b>마케팅 운영</b><span class="nav-current">캠페인 QA</span><span>가상 데이터 실습</span></header>
+<header class="topbar"><b>마케팅 운영</b><span class="nav-current">캠페인 QA</span><div class="scenario-control"><label for="scenario">가상 사례</label><select id="scenario"></select></div></header>
 <main>
 <div class="heading"><div><h1>발송 사전 검증</h1><p>도쿄 전시장 방문 후 견적 안내</p></div><div class="metrics" id="metrics"></div></div>
 <div class="context"><span>이메일 / 2026.12.07 도쿄</span><span id="stamp"></span></div>
 <div class="workspace">
 <section class="panel audience">
-<div class="panel-heading"><h2>대상자 대조</h2><span>후보 2명</span></div>
+<div class="panel-heading"><h2>대상자 대조</h2><span id="audienceCount">대조 2명</span></div>
 <label for="filter" class="sr-only">검증 결과 필터</label>
-<select id="filter"><option>전체</option><option>발송 보류</option><option value="문구 불일치">본문 불일치</option><option>정상 제외</option></select>
+<select id="filter"><option>전체</option><option>발송 보류</option><option>검증 불가</option><option value="문구 불일치">콘텐츠 불일치</option><option>정상 제외</option></select>
 <div id="roster"></div>
 <div class="audience-help"><h3>대상자 선정 조건</h3><div id="eligibility"></div><small>방문 완료와 이메일 수신 동의를 모두 충족해야 합니다.</small></div>
 </section>
 <div class="middle">
 <section class="panel distribution">
 <div class="panel-heading"><h2>최근 검증 결과</h2></div>
-<div class="chart-summary"><div class="donut" id="donut" role="img"><div><strong id="held"></strong><span>보류 고객</span></div></div>
+<div class="chart-summary"><div class="donut" id="donut" role="img"><div><strong id="held"></strong><span id="donutLabel">보류 고객</span></div></div>
 <div id="legend" class="legend"></div></div>
 <small id="chartBasis"></small>
 </section>
@@ -29,7 +29,7 @@
 <div class="verdict-heading"><h2 id="outcome"></h2><small>캠페인 상태</small></div>
 <p id="reasonTitle"></p><p id="explain"></p>
 <p id="nextAction"></p>
-<div id="actions"><button id="sync" aria-describedby="nextAction" title="CRM 최신 견적을 MC 개인화 입력에 반영">1. MC 입력 갱신</button><button id="generate" aria-describedby="nextAction">2. 본문 재생성</button><button id="review" aria-describedby="nextAction">3. 재검증 실행</button></div>
+<div id="actions"><button id="repair" hidden aria-describedby="nextAction"></button><button id="sync" aria-describedby="nextAction" title="CRM 최신 견적을 MC 개인화 입력에 반영">1. MC 입력 갱신</button><button id="generate" aria-describedby="nextAction">2. 이메일 재생성</button><button id="review" aria-describedby="nextAction">3. 재검증 실행</button></div>
 <button id="contextAction" hidden></button>
 </section>
 </div>
@@ -40,9 +40,9 @@
 </div>
 <div id="historyView" role="tabpanel" aria-labelledby="historyTab" hidden>
 <div class="panel-heading"><h2>회차별 검증 기록</h2><button id="download" class="text-button">이력 저장</button></div>
-<label class="sr-only" for="roundSelect">검증 회차 선택</label><select id="roundSelect"></select><div id="history"></div>
+<label class="sr-only" for="roundSelect">검증 회차 선택</label><div class="history-selectors"><select id="roundSelect"></select><label class="sr-only" for="historyRecord">기록의 대상자</label><select id="historyRecord"></select></div><div id="history"></div>
 </div>
 </section>
 </div>
-<footer><span>가상 CRM / 가상 MC 이메일</span><span>새로 고침으로 실습 초기화</span></footer>
-</main></div><script src="app.js?v=20261208-6"></script></body></html>
+<footer><span>가상 CRM / 가상 MC 이메일</span><span>사례 변경 시 이력 유지 / 새로 고침으로 초기화</span></footer>
+</main></div><script src="validation.js?v=20261208-7"></script><script src="app.js?v=20261208-7"></script></body></html>
