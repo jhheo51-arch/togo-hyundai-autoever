@@ -49,7 +49,7 @@ if (root/'ui/mc-live.js').exists():
 html=(root.parent/'mc-review-20261208-v1/index.html').read_text(encoding='utf-8').replace('<!doctype html>','')
 html=re.sub(r'<script src=.*?</script>','',html)
 html=re.sub(r'<link rel="stylesheet" href="style.css[^>]+>','<link rel="stylesheet" href="{!URLFOR($Resource.TDBrand)}"/>',html)
-html=re.sub(r'<nav class="suite-nav".*?</nav>','<span>실제 CRM / 가상 MC</span>',html)
+html=re.sub(r'<nav class="suite-nav".*?</nav>','<nav class="suite-nav" aria-label="Salesforce 연결판 이동"><a href="/apex/MCReview" aria-current="page">1 발송 검증</a><a href="/apex/TDReview">2 시승 대조</a><a href="/apex/CIReview">3 변경 영향</a></nav>',html)
 html=html.replace('<select id="scenario"></select>','<select id="scenario"></select><button id="reload">서버 조회</button><button id="newDemo">새 실습</button>')
 html=html.replace('가상 CRM / 가상 MC 이메일','Salesforce 실제 CRM 레코드 / 가상 MC 명단과 이메일 / 발송 없음').replace('사례 변경 시 이력 유지 / 새로 고침으로 초기화','검증과 승인 이력은 서버 보관')
 html=html.replace('이메일 / 2026.12.07 도쿄','이메일 / 도쿄 / Developer Edition').replace('가상 동의 재수신','실습 동의 복원')

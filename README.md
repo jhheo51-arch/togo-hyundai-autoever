@@ -1,5 +1,36 @@
 # togo-hyundaiautoever
 
+**[세 가지 Salesforce CRM 포트폴리오 체험하기](https://jhheo51-arch.github.io/togo-hyundaiautoever/)**
+
+로그인 없이 세 화면을 직접 조작할 수 있습니다. 각 화면 아래의 **체험 순서와 연동 범위**에서 확인 순서와 실제 Salesforce 검증 기록을 엽니다. 공개판은 브라우저에서 가상 데이터를 처리하며 Salesforce 연결판과 실행 환경이 다릅니다.
+
+| 아이템 | 공개 체험에서 판단할 것 | 실제 Salesforce 연결과 근거 |
+|---|---|---|
+| [1. MC 발송 사전 검증](https://jhheo51-arch.github.io/togo-hyundaiautoever/mc-review-20261208-v1/?guide=1) | 버전 번호만 수정하면 계속 보류되는지, 본문 재생성 후 통과하는지 | [실제 CRM 조회, 동의와 견적 변경 후 서버 승인 차단](salesforce/MC_README.md) |
+| [2. 시승 안내 명단 대조](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/?guide=1) | 고객별 수정안, 최신 예약 대조, 통과 후 예약 변경에 따른 이전 판정 거절 | [표준 Contact, 실제 REST 수신, 실패 후 재전송과 중복 방지](salesforce/TD_INBOUND.md) |
+| [3. 법인별 변경 영향 검사](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/?guide=1) | 일본 변경이 인도네시아를 바꾸면 전체 보류, 수정 후 재검사와 최초 근거 보존 | [Apex 규칙 실행, 실제 레코드 대조와 오래된 판정 확정 차단](salesforce/CI_README.md) |
+
+세 연결판 모두 구현되어 있습니다. 화면은 **Visualforce와 HTML/CSS/JavaScript**, 서버 검사와 저장은 **Apex와 Salesforce 객체**로 구성했습니다. LWC 구현은 아닙니다. Salesforce 연결판 상단에서도 세 아이템을 이동할 수 있습니다. 외부 방문자에게 개발 조직 로그인 권한을 제공하지 않으며, 소스와 검증 기록을 공개합니다.
+
+**문제 정의:** 평가자가 로그인 화면에 막히거나 공개 모의 화면만 보고 실제 연동 범위를 판단하기 어려웠습니다.
+
+**문제 해결:** 루트 주소의 1번 자동 이동을 세 아이템 소개로 바꾸고, 대표 가상 입력과 체험 순서, 실제 연동 근거를 함께 배치했습니다. 공개 1번에 버전만 맞추는 반례를 추가했습니다. 2번과 3번은 통과 후 입력 변경과 기존 판정 저장 거절을 체험하며, 거절 기록은 전체 이력 JSON에도 포함합니다. `?case=`에 허용된 사례 ID를 넣어 특정 사례로 시작할 수 있고, 모르는 ID는 기본 사례로 열립니다.
+
+**결과 검토 (2026-12-08):** 기존 판정 자동 검사 26개 통과. 공개 1번의 버전만 수정 후 보류와 본문 재생성 후 통과, 2번과 3번의 변경 후 저장 거절과 수정 후 재검사, 최초 보류 보존을 브라우저에서 확인했습니다. 공개 사례별 대조와 이력, 새 반례 상태, Salesforce 세 화면의 이동과 배치를 포함한 최종 49개 화면 검사가 통과했습니다. 소개 화면은 1280×720, 1366×768, 1440×900, 1920×1080에서 한 화면이며 390px와 320px에서는 가로 넘침 없이 세로로 이어집니다. Salesforce 3번은 새 조회 시 문제가 있는 법인을 먼저 선택하도록 개선했고, 일본 오류 사례에서 일본 상세가 바로 열리는 것을 확인했습니다. Apex 판정 로직은 이번 수정 범위에 포함하지 않았습니다.
+
+**사용 제한:** 공개판에서 Contact와 외부 REST 수신, Apex 실행을 직접 수행하지 않습니다. 공개판 기록은 새로 고침하면 초기화되며 필요한 기록은 JSON으로 저장합니다. 실제 Marketing Cloud 발송과 운영 환경 배포는 하지 않습니다. 실제 운영자의 사용성과 다중 사용자 부하는 미검증입니다.
+
+**앞으로 추진:** 실제 입력 시스템과 데이터 계약을 정한 뒤 법인별 권한과 동시 요청 검사를 보강합니다. 1번은 MC 추출 및 이메일 렌더링 결과, 2번은 전용 통합 사용자와 전체 추출 완료 증적, 3번은 실제 규칙 버전과 배포 과정의 연결이 다음 범위입니다. 현재 보류, 변경 후 만료, 재검사와 최초 이력 보존을 유지하는 것이 완료 기준입니다.
+
+주요 공개 진입 파일은 `index.html`, `shared/showcase.css`, `shared/demo-guide.js`와 `shared/demo-guide.css`입니다. Salesforce 페이지는 `salesforce/scripts/generate-*.py`가 각 공개 HTML 구조를 바탕으로 생성하며, 서버 연동 화면 동작은 `salesforce/ui/`의 별도 소스입니다. 두 실행판을 같은 기능 범위로 표현하지 않습니다.
+
+| 위치 | 역할과 최신본 관계 |
+|---|---|
+| 루트와 각 공개 화면의 HTML, JS | 로그인 없는 체험 원본. GitHub Pages에 제공 |
+| `salesforce/ui/ci-live.js` | Salesforce 3번 화면 동작 원본 |
+| `salesforce/force-app/main/default/staticresources/CILive.resource` | 위 원본과 동일한 내용의 생성 사본. Developer Edition에 배포 |
+| `salesforce/force-app/main/default/pages/*Review.page` | 생성 스크립트로 만든 세 로그인 전용 화면. Developer Edition에 배포 |
+
 **[SQL과 Salesforce CRM 학습실 열기](https://jhheo51-arch.github.io/togo-hyundaiautoever/crm-sql-lab/learning-room/dist/)**: Codex 구독 없이 사용하는 GitHub Pages 학습실입니다. SQL 첫 연습, 100문제와 심화 24과제를 제공합니다. [사용과 기록 저장 방법](crm-sql-lab/learning-room/README.md)
 
 ## 데이터 복구 검수 통합

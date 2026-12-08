@@ -36,7 +36,7 @@
     $('matrix').innerHTML=table(['법인','예정 변경','실제 변경','딜러 원본','법인 판정'],Object.keys(names).map(m=>{
       const planned=e.planned.filter(c=>c.market===m).length,actual=e.changes.filter(c=>c.market===m).length;
       const bad=e.unexpected.some(c=>c.market===m)||e.missing.some(c=>c.market===m)||e.independent.some(c=>c.market===m)||!e.comparable||!e.checks[1].pass;
-      return `<tr class="${market===m?'selected':''}"><td><button class="row-select" data-market="${m}">${names[m]}</button></td><td>${planned}건</td><td>${e.comparable?actual+'건':'비교 불가'}</td><td>${e.independent.some(c=>c.market===m)?'불일치':'일치'}</td><td>${bad?'보류':'기준 충족'}</td></tr>`;
+      return `<tr class="${market===m?'selected':''}"><td><button class="row-select" data-market="${m}" aria-pressed="${market===m}">${names[m]}</button></td><td>${planned}건</td><td>${e.comparable?actual+'건':'비교 불가'}</td><td>${e.independent.some(c=>c.market===m)?'불일치':'일치'}</td><td>${bad?'보류':'기준 충족'}</td></tr>`;
     }));
     $('matrix').querySelectorAll('[data-market]').forEach(b=>b.onclick=()=>{market=b.dataset.market;render();});
     const changes=e.changes.filter(c=>c.market===market),planned=e.planned.filter(c=>c.market===market);
@@ -65,7 +65,8 @@
       const next=await window.sfInvoke(action,{runId,scenario:$('scenario').value,fingerprint:preview?.fingerprint||data?.evaluation.fingerprint,reviewId:data?.review?.Id,...extra});
       if(next.empty){$('outcome').textContent='검사 작업 없음';$('reasonTitle').textContent='새 실습으로 실제 Salesforce 가상 예약 레코드를 만드세요.';return;}
       data=next;if(action==='plan')preview={rows:next.preview,fingerprint:next.planFingerprint};else preview=null;
-      if(action==='createDemo'){market='ID';historyId=null;setTab('comparison');}render();
+      if(action==='read'||action==='createDemo')market=data.evaluation.unexpected[0]?.market||data.evaluation.missing[0]?.market||data.evaluation.independent[0]?.market||'JP';
+      if(action==='createDemo'){historyId=null;setTab('comparison');}render();
     }catch(error){$('outcome').textContent='요청 실패';$('reasonTitle').textContent=error.message;$('decision').classList.remove('pass');}
     finally{busy=false;document.querySelector('.app-shell').inert=false;document.body.setAttribute('aria-busy','false');}
   }

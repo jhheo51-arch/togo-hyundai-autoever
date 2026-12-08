@@ -5,7 +5,8 @@ const text = value => escapeHtml(value);
 const rounds = [];
 const expirations = [];
 let currentExpiry='';
-let state=fixture(), selected='S-101', dirty=false, ticks=0;
+const initialCase=new URLSearchParams(location.search).get('case');
+let state=fixture(Object.hasOwn(scenarios,initialCase)?initialCase:'stale'), selected='S-101', dirty=false, ticks=0;
 const clock=()=>String(12+Math.floor(ticks/60)).padStart(2,'0')+':'+String(ticks%60).padStart(2,'0');
 const countText = value => value === null ? '—' : value;
 function inspect() {
@@ -145,9 +146,11 @@ function render() {
   el('roster').innerHTML=visible.map(r=>'<button class="entry" data-key="'+text(r.key)+'" data-id="'+text(r.customer.id)+'" aria-pressed="'+(selected===r.key)+'"><b>'+text(r.customer.name)+' <span class="customer-code">'+text(r.known?r.customer.id:r.key)+'</span></b><small>CRM '+(r.expected?'포함':'제외')+' / MC '+(r.included===null?'미확인':r.included?'포함':'제외')+'</small>'+badge(r.label)+'</button>').join('')||'<p class="empty">해당 결과가 없습니다.</p>';
   renderOperations(result);
   renderDetail(result.records.find(r=>r.key===selected),result);
+  const record=result.records.find(r=>r.key===selected);el('metadataDemo').hidden=!record?.expected||record.targets?.length!==1||!state.emails[selected];el('metadataDemo').disabled=!record?.q||record.target?.v===record.q.v&&state.emails[selected]?.v===record.q.v;
 }
 function changed() {ticks++;dirty=true;selectTab(false);render();focusNextAction();}
 el('scenario').innerHTML=Object.entries(scenarios).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('');
+el('scenario').value=state.scenario;
 el('scenario').onchange=()=>{state=fixture(el('scenario').value);currentExpiry='';ticks++;el('filter').value='전체';selected=(validate(state).records.find(r=>r.errors.length)||validate(state).records[0]).key;inspect();renderHistory();selectTab(false);render();};
 el('roster').onclick=event=>{const button=event.target.closest('button[data-key]');if(button){selected=button.dataset.key;selectTab(false);render();el('detailTitle').tabIndex=-1;el('detailTitle').focus({preventScroll:true});}};
 el('filter').onchange=render;
@@ -183,4 +186,6 @@ el('restoreConsent').onclick=()=>{
   if(!state.targets.some(t=>t.key==='S-101'))state.targets.push(fixture('healthy').targets[0]);
   selected='S-101';changed();
 };
+const metadataDemo=document.createElement('button');metadataDemo.id='metadataDemo';metadataDemo.textContent='견적 버전만 맞추기 (반례)';el('comparison').append(metadataDemo);
+metadataDemo.onclick=()=>{const record=validate(state).records.find(r=>r.key===selected);if(!record?.q||record.targets?.length!==1||!state.emails[selected])return;record.target.v=record.q.v;state.emails[selected].v=record.q.v;changed();};
 inspect();renderHistory();render();
