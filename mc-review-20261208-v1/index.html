@@ -1,63 +1,46 @@
 <!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>MC 발송 전 검수</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=20261208-3">
-</head>
-<body>
-  <header class="topbar">
-    <b>마케팅 운영실</b>
-    <span class="nav-current">발송 전 검수</span>
-    <span class="demo-label">가상 데이터 실습</span>
-  </header>
-  <main>
-    <div class="heading">
-      <div><h1>MC 발송 전 검수</h1><p>도쿄 전시장 방문 후 견적 안내</p></div>
-      <div class="campaign-meta">이메일 캠페인<strong>2026.12.07 / 도쿄</strong></div>
-    </div>
-    <div class="overview">
-      <section class="verdict" id="verdict" aria-live="polite">
-        <small>캠페인 판정</small><h2 id="outcome"></h2><p id="explain"></p>
-      </section>
-      <section class="metric-panel" aria-label="마지막 검수 집계">
-        <div class="section-line"><span>마지막 검수 결과</span><span id="stamp"></span></div>
-        <div id="metrics" class="metrics"></div>
-      </section>
-    </div>
-    <div class="workspace">
-      <section class="panel audience">
-        <div class="panel-heading"><h2>대상자 대조</h2><span>후보 2명</span></div>
-        <label class="sr-only" for="filter">결과 필터</label>
-        <select id="filter"><option>전체</option><option>문구 불일치</option><option>정상 제외</option></select>
-        <div id="roster"></div>
-        <p class="panel-note">고객을 선택하면 본문과 판정 근거를 비교할 수 있습니다.</p>
-      </section>
-      <section class="panel detail" aria-labelledby="detailTitle">
-        <div class="panel-heading"><h2 id="detailTitle"></h2><span class="live-label">현재 작업본</span></div>
-        <p id="identity" class="identity"></p>
-        <div id="evidence"></div>
-        <div id="actions">
-          <div id="draft" class="draft"></div>
-          <div class="buttons">
-            <button id="sync">최신 견적 반영</button>
-            <button id="generate">이메일 본문 다시 생성</button>
-            <button id="review" class="primary">재검수</button>
-          </div>
-        </div>
-      </section>
-      <section class="panel history-panel">
-        <div class="panel-heading"><h2>검수 이력</h2><button id="download" class="text-button">저장</button></div>
-        <label class="sr-only" for="roundSelect">검수 회차 선택</label>
-        <select id="roundSelect"></select>
-        <div id="history" aria-live="polite"></div>
-      </section>
-    </div>
-    <footer><span>가상 CRM / 가상 MC 이메일</span><span>새로 고침으로 실습 초기화</span></footer>
-  </main>
-  <script src="app.js?v=20261208-2"></script>
-</body>
-</html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MC 발송 전 검수</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=20261208-4">
+</head><body><div class="app-shell">
+<header class="topbar"><b>마케팅 운영실</b><span class="nav-current">MC 발송 전 검수</span><span>가상 데이터 실습</span></header>
+<main>
+<div class="heading"><div><h1>캠페인 검수</h1><p>도쿄 전시장 방문 후 견적 안내</p></div><div class="metrics" id="metrics"></div></div>
+<div class="context"><span>이메일 / 2026.12.07 도쿄</span><span id="stamp"></span></div>
+<div class="workspace">
+<section class="panel audience">
+<div class="panel-heading"><h2>대상자</h2><span>후보 2명</span></div>
+<label for="filter" class="sr-only">검수 결과 필터</label>
+<select id="filter"><option>전체</option><option>문구 불일치</option><option>정상 제외</option></select>
+<div id="roster"></div>
+<div class="audience-help"><h3>검수 기준</h3><p>방문 완료와 수신 동의를 확인하고, 최신 견적을 이메일과 비교합니다.</p><small>각 고객을 눌러 근거를 확인하세요.</small></div>
+</section>
+<div class="middle">
+<section class="panel distribution">
+<div class="panel-heading"><h2>고객별 검수 결과</h2></div>
+<div class="donut" id="donut" role="img"><div><strong id="held"></strong><span>보류 고객</span></div></div>
+<div id="legend" class="legend"></div>
+<small id="chartBasis"></small>
+</section>
+<section class="verdict" id="verdict" aria-live="polite">
+<small>캠페인 판정</small><h2 id="outcome"></h2><p id="explain"></p>
+<div id="actions"><button id="sync">최신 견적 반영</button><button id="generate">이메일 본문 다시 생성</button><button id="review" class="primary">재검수</button></div>
+<p id="excludedAction" hidden>고객 A를 선택해 수정과 재검수를 진행하세요.</p>
+</section>
+</div>
+<section class="panel detail">
+<div class="tabs" role="tablist" aria-label="작업 보기"><button id="compareTab" role="tab" aria-controls="comparison" aria-selected="true">문구 비교</button><button id="historyTab" role="tab" aria-controls="historyView" aria-selected="false" tabindex="-1">검수 이력</button></div>
+<div id="comparison" role="tabpanel" aria-labelledby="compareTab">
+<div class="panel-heading"><h2 id="detailTitle"></h2><span>현재 작업본</span></div><p id="identity"></p><div id="evidence"></div><div id="draft"></div>
+</div>
+<div id="historyView" role="tabpanel" aria-labelledby="historyTab" hidden>
+<div class="panel-heading"><h2>회차별 검수 기록</h2><button id="download" class="text-button">이력 저장</button></div>
+<label class="sr-only" for="roundSelect">검수 회차 선택</label><select id="roundSelect"></select><div id="history"></div>
+</div>
+</section>
+</div>
+<footer><span>가상 CRM / 가상 MC 이메일</span><span>새로 고침으로 실습 초기화</span></footer>
+</main></div><script src="app.js?v=20261208-4"></script></body></html>

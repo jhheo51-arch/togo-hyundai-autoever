@@ -62,6 +62,41 @@ function renderSelectedRound() {
     '<p class="history-reason">' + (a.errors.join(', ') || '최신 견적과 이메일 본문 일치') + '</p>' +
     '<div class="history-exclusion"><b>고객 B / 정상 제외</b><p>' + b.excluded.join(', ') + '</p></div>';
 }
+function renderDistribution(snapshot) {
+  const total = snapshot.records.length;
+  const held = snapshot.records.filter(record => record.errors.length).length;
+  const excluded = snapshot.records.filter(record => record.label === '정상 제외').length;
+  const passed = total - held - excluded;
+  const heldEnd = held / total * 100;
+  const passedEnd = (held + passed) / total * 100;
+  el('donut').style.background = 'conic-gradient(#0176d3 0% ' + heldEnd +
+    '%, #288468 ' + heldEnd + '% ' + passedEnd + '%, #dbe2e9 ' + passedEnd + '% 100%)';
+  el('donut').setAttribute('aria-label', '후보 ' + total + '명 중 보류 ' + held +
+    '명, 일치 ' + passed + '명, 정상 제외 ' + excluded + '명');
+  el('held').textContent = held + '명';
+  el('legend').innerHTML = [['보류',held,'hold'],['일치',passed,'pass'],['정상 제외',excluded,'excluded']]
+    .map(([name,value,tone]) => '<div><i class="' + tone + '"></i><span>' + name +
+      '</span><b>' + value + '명</b></div>').join('');
+  el('chartBasis').textContent = snapshot.number + '회 결과 / 후보 ' + total + '명 기준';
+}
+function selectTab(history) {
+  el('comparison').hidden = history;
+  el('historyView').hidden = !history;
+  el('compareTab').setAttribute('aria-selected', String(!history));
+  el('historyTab').setAttribute('aria-selected', String(history));
+  el('compareTab').tabIndex = history ? -1 : 0;
+  el('historyTab').tabIndex = history ? 0 : -1;
+}
+el('compareTab').onclick = () => selectTab(false);
+el('historyTab').onclick = () => selectTab(true);
+document.querySelector('.tabs').onkeydown = event => {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    const history = el('historyTab').getAttribute('aria-selected') !== 'true';
+    selectTab(history);
+    el(history ? 'historyTab' : 'compareTab').focus();
+    event.preventDefault();
+  }
+};
 function render() {
   const snapshot = rounds.at(-1);
   const state = dirty ? '재검수 필요' : snapshot.verdict;
@@ -69,10 +104,12 @@ function render() {
   el('verdict').className = 'verdict ' + (dirty ? 'pending' : snapshot.metrics[4] ? '' : 'pass');
   el('explain').textContent = dirty ? '작업본을 수정했습니다. 다시 검수하세요.' :
     snapshot.metrics[4] ? '고객 A의 이전 옵션을 확인하세요.' : '최신 견적과 이메일이 일치합니다.';
-  el('stamp').textContent = snapshot.number + '회 / ' + snapshot.time + ' 도쿄';
-  el('metrics').innerHTML = ['CRM 예상','MC 대상','명단 차이','문구 불일치','고유 보류'].map((name,i) =>
-    '<div class="metric ' + (i > 2 && snapshot.metrics[i] ? 'alert' : '') + '"><small>' +
-    name + '</small><strong>' + snapshot.metrics[i] + '명</strong></div>').join('');
+  el('stamp').textContent = '최근 검수 ' + snapshot.number + '회 / ' + snapshot.time + ' 도쿄' + (dirty ? ' / 작업본 재검수 필요' : '');
+  renderDistribution(snapshot);
+  el('metrics').innerHTML = [
+    ['CRM 예상', snapshot.metrics[0]], ['MC 대상', snapshot.metrics[1]], ['명단 차이', snapshot.metrics[2]]
+  ].map(([label,value]) => '<div class="metric"><strong>' + value +
+    '<small>명</small></strong><span>' + label + '</span></div>').join('');
   const filter = el('filter').value;
   const visible = snapshot.records.filter(record => filter === '전체' ||
     (filter === '문구 불일치' ? record.mismatch : record.label === '정상 제외'));
@@ -84,9 +121,11 @@ function render() {
     '</small>' + badge(record.label) + '</button>').join('') || '<p class="empty">해당 결과가 없습니다.</p>';
   const customer = customers.find(item => item.id === selected);
   el('actions').hidden = !customer;
+  el('excludedAction').hidden = Boolean(customer);
   if (!customer) {
     el('detailTitle').textContent = '검수 상세';
     el('identity').textContent = '';
+    el('draft').hidden = true;
     el('evidence').innerHTML = '<p class="empty">선택한 결과에 해당하는 고객이 없습니다.</p>';
     return;
   }
@@ -94,6 +133,8 @@ function render() {
   el('detailTitle').textContent = customer.name + ' 문구 비교';
   el('identity').textContent = customer.id + ' / ' + customer.key + ' / ' + customer.quote;
   el('actions').hidden = !record.expected;
+  el('excludedAction').hidden = record.expected;
+  el('draft').hidden = !record.expected;
   if (!record.expected) {
     el('evidence').innerHTML = '<div class="proof"><b>정상 제외</b><p>' + record.excluded.join('<br>') + '</p></div>';
     return;
@@ -108,10 +149,12 @@ function render() {
     record.q.v + '판</b><p>' + expectedText + '</p></div><div class="proof email ' + (matched ? 'matched' : '') +
     '"><small>가상 이메일 / 템플릿 ' + record.email.template + '판</small><b>견적 ' +
     record.email.v + '판으로 생성</b><p>' + emailText + '</p></div></div>' +
-    '<div class="source-log">' + events.filter(event => event.id === customer.id).map(event =>
-      '<span><b>' + event.v + '판</b> 변경 ' + event.changed + '<br>수신 ' + event.received + '</span>').join('') + '</div>';
+    '<div class="source-log"><span>원천 견적</span><span>변경 시각</span><span>CRM 수신</span>' +
+    events.filter(event => event.id === customer.id).map(event => '<b>' + event.v +
+      '판</b><span>' + event.changed + '</span><span>' + event.received + '</span>').join('') + '</div>';
   el('draft').innerHTML = '<p>현재 MC 입력 <strong>' + record.target.v + '판 / ' + record.target.option +
-    '</strong></p><p>이메일 생성 ' + record.email.generated + ' / 입력 수정 후 본문을 다시 생성하세요.</p>';
+    '</strong></p><p>이메일 생성 ' + record.email.generated + ' / ' +
+    (matched ? (dirty ? '본문 일치, 재검수 필요' : '최신 본문 검수 완료') : '최신 입력 반영 후 본문 재생성 필요') + '</p>';
   el('sync').disabled = record.target.v === record.q.v;
   el('generate').disabled = record.email.v === record.target.v;
   el('review').disabled = !dirty;
@@ -120,6 +163,7 @@ el('roster').onclick = event => {
   const button = event.target.closest('button[data-id]');
   if (button) {
     selected = button.dataset.id;
+    selectTab(false);
     render();
     el('detailTitle').tabIndex = -1;
     el('detailTitle').focus();
