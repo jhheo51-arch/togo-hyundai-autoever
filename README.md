@@ -14,6 +14,32 @@
 | [2. 시승 안내 명단 대조](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/?v=20261208-3) | 고객별 수정안, 최신 예약 대조, 통과 후 예약 변경에 따른 이전 판정 거절 | [표준 Contact, 실제 REST 수신, 실패 후 재전송과 중복 방지](salesforce/TD_INBOUND.md) |
 | [3. 법인별 변경 영향 검사](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/?v=20261208-3) | 일본 변경이 인도네시아를 바꾸면 전체 보류, 수정 후 재검사와 최초 근거 보존 | [Apex 규칙 실행, 실제 레코드 대조와 오래된 판정 확정 차단](salesforce/CI_README.md) |
 
+## 실제 Salesforce 실행 화면
+
+**[1, 2, 3번의 실제 Salesforce 보류부터 통과까지 캡처 보기](https://jhheo51-arch.github.io/togo-hyundaiautoever/salesforce-demo-20261208-v1/)**
+
+이 링크는 **로그인 없이** 열리는 정지 이미지 갤러리입니다. 세 화면을 2026-12-08 Developer Edition에서 직접 실행하고 1440×900으로 캡처했습니다. 채용 담당자는 위 링크에서 각 아이템과 단계를 눌러 볼 수 있습니다. 이미지를 클릭하면 원본 크기로 열립니다. 직접 버튼을 눌러 체험하려면 위의 공개 미리보기 링크를 사용합니다. 실제 Salesforce 조직의 Visualforce 주소는 로그인해야 열립니다.
+
+| 아이템 | 처음 보류 | 수정 과정 | 서버 재검사 후 결과 |
+|---|---|---|---|
+| **1. MC 발송 사전 검증** | [CRM 3판, 이메일 2판](salesforce-demo-20261208-v1/01-mc-01-hold.png) | [버전 번호만 수정해도 보류](salesforce-demo-20261208-v1/01-mc-02-version-only-hold.png), [본문 재생성 후 재검증 대기](salesforce-demo-20261208-v1/01-mc-03-regenerated.png) | [최신 옵션으로 검증 통과](salesforce-demo-20261208-v1/01-mc-04-pass.png) |
+| **2. 시승 안내 명단 대조** | [고객 A의 이전 R1 잔존](salesforce-demo-20261208-v1/02-td-01-hold.png) | [R1 제외, R2 유지 수정안](salesforce-demo-20261208-v1/02-td-02-plan.png) | [재검사와 명단 확정 저장](salesforce-demo-20261208-v1/02-td-03-pass.png) |
+| **3. 법인별 변경 영향 검사** | [인도네시아 명세 밖 변경](salesforce-demo-20261208-v1/03-ci-01-hold.png) | [수정 규칙 미리보기](salesforce-demo-20261208-v1/03-ci-02-plan.png) | [전체 재검사와 기술 검증 통과](salesforce-demo-20261208-v1/03-ci-03-pass.png) |
+
+**구현 방식:** 세 내부 화면은 Visualforce 페이지에 직접 작성한 HTML/CSS/JavaScript로 구성했습니다. 화면의 버튼은 Visualforce JavaScript Remoting으로 Apex를 호출합니다. Apex가 Salesforce 레코드를 조회하고 검사와 저장을 처리합니다. LWC 화면은 아닙니다. 1번 견적은 사용자 정의 `MC_Quote__c`, 2번 고객은 표준 `Contact`입니다. 2번에는 인증된 Apex REST 예약 수신도 구현했습니다. [1번 소스와 검증](salesforce/MC_README.md), [2번 소스와 검증](salesforce/TD_INBOUND.md), [3번 소스와 검증](salesforce/CI_README.md).
+
+### 실무자가 바로 물을 질문
+
+| 관점과 질문 | 현재 답과 확인 가능한 근거 | 남은 검증 |
+|---|---|---|
+| **CRM 개발자: 왜 Visualforce인가?** | 사용자 정의 화면을 빠르게 만들고 Apex 서버 판정을 연결했습니다. 세 `.page`와 컨트롤러, 자동 검사가 저장소에 있습니다. [Visualforce 페이지 소스](salesforce/force-app/main/default/pages/) | 새 구축 조직에서 LWC를 요구한다면 같은 서버 규칙을 재사용하며 화면을 다시 설계해야 합니다. LWC 전환은 아직 하지 않았습니다. |
+| **CRM 개발자: 권한과 대량 처리도 안전한가?** | `with sharing`과 객체/필드 조회 권한 확인, 서버의 최신 입력 재검사, 오래된 판정 거절을 구현했습니다. [Apex 소스](salesforce/force-app/main/default/classes/) | 현업 역할별 권한, 동시 사용자, 대량 예약 성능과 장애 복구 훈련은 미검증입니다. |
+| **MC 운영자: 실제 대상 명단과 발송 직전 이메일을 검사하는가?** | 1번은 Salesforce에 저장한 가상 CRM 고객과 견적 레코드를 조회하며, 버전뿐 아니라 이메일 본문 옵션도 검사합니다. | MC 대상 명단, 실제 렌더링된 이메일과 발송 API는 연결하지 않았습니다. 입력 계약을 정하고 발송 직전 재검사를 붙여야 합니다. |
+| **CRM 운영자: 실패와 중복 수신을 어떻게 처리하는가?** | 2번은 표준 `Contact`와 Apex REST 수신, 실패 후 재수신과 중복 방지, 변경 후 이전 확정 차단을 구현했습니다. [수신 검증 기록](salesforce/TD_INBOUND.md) | 실제 딜러 시스템, 전용 통합 사용자와 전체 추출 완료 증적은 아직 없습니다. |
+| **배포 책임자: 3번 통과가 운영 배포 승인인가?** | 아닙니다. 같은 입력으로 현행과 변경 규칙을 실행해 법인별 명세와 독립 원본을 검사하고 기술 판정을 서버에 남깁니다. | 실제 규칙 버전, CI/CD 배포 단계와 승인 권한에 연결해야 합니다. 운영 배포는 실행하지 않았습니다. |
+
+**결과 검토:** 세 시연에서 최초 보류, 수정 내용과 재검사 결과를 실제 Salesforce에서 확인했습니다. 서버 재조회 후에도 결과와 최초 보류 이력이 남았습니다. 캡처는 정지 이미지이며 실제 운영자 사용성, 다중 사용자 부하와 회사 업무 효과는 검증하지 않았습니다. 고객, 예약, MC 입력과 업무 규칙은 모두 가상입니다. 현대오토에버 내부 시스템을 재현한 자료가 아닙니다.
+
 **미리보기 개선 확인 (2026-12-08):** 처음 열 때 안내창이 화면을 가리지 않으며 하단에서 체험 순서와 Salesforce 구현 근거를 따로 엽니다. 2번은 문제가 된 고객과 예약, 3번은 명세 밖 변경이 발생한 법인과 전후 시각을 보류 사유에 표시합니다. 기존 자동 검사 26개, 세 화면의 수정 후 재검사와 최초 보류 이력 보존을 확인했습니다. 소개와 세 화면의 데스크톱 5개 크기 및 모바일 2개 크기, 총 28개 초기 화면 조합을 확인했습니다. 데스크톱은 페이지 스크롤이 없고 모바일은 가로 넘침 없이 세로로 이어집니다. Salesforce 서버 코드는 이번 공개 안내 개선에서 변경하지 않았습니다.
 
 세 연결판 모두 구현되어 있습니다. 화면은 **Visualforce와 HTML/CSS/JavaScript**, 서버 검사와 저장은 **Apex와 Salesforce 객체**로 구성했습니다. LWC 구현은 아닙니다. Salesforce 연결판 상단에서도 세 아이템을 이동할 수 있습니다. 외부 방문자에게 개발 조직 로그인 권한을 제공하지 않으며, 소스와 검증 기록을 공개합니다.
