@@ -17,11 +17,11 @@
   };
   const guide=guides[mode];if(!guide)return;
   const link=document.createElement('link');link.rel='stylesheet';link.href='../shared/demo-guide.css?v=20261208-1';document.head.append(link);
-  const brand=document.querySelector('.topbar>b');if(brand){const a=document.createElement('a');a.href='../';a.className='showcase-home';a.textContent='CRM Lab';a.setAttribute('aria-label','세 아이템 소개로 돌아가기');brand.replaceWith(a);}
+  const brand=document.querySelector('.topbar>b');if(brand){const a=document.createElement('a');a.href='../?v=20261208-2';a.className='showcase-home';a.textContent='CRM Lab';a.setAttribute('aria-label','세 아이템 소개로 돌아가기');brand.replaceWith(a);}
   const footer=document.querySelector('main>footer');footer.replaceChildren();const label=document.createElement('span');label.textContent='공개 체험 / 브라우저 모의 실행 / 새로 고침 시 초기화';
   const button=document.createElement('button');button.id='openGuide';button.className='guide-button';button.textContent='체험 순서와 연동 범위';button.setAttribute('aria-haspopup','dialog');footer.append(label,button);
   const dialog=document.createElement('dialog');dialog.className='demo-guide';dialog.setAttribute('aria-labelledby','guideTitle');
-  dialog.innerHTML='<div class="guide-top"><span>기본 사례 확인 순서 / 가상 체험</span><button id="closeGuide" autofocus>닫고 체험하기</button></div><h2 id="guideTitle">'+guide.title+'</h2><ol>'+guide.steps.map(([title,detail])=>'<li><strong>'+title+'</strong><p>'+detail+'</p></li>').join('')+'</ol><aside><strong>실제 Salesforce 연결 범위</strong><p>'+guide.scope+'</p></aside><div class="guide-links"><a href="https://github.com/jhheo51-arch/togo-hyundaiautoever/blob/master/salesforce/'+guide.doc+'" target="_blank" rel="noopener">실제 연동 검증 기록</a><a href="../">세 아이템 소개</a></div>';
+  dialog.innerHTML='<div class="guide-top"><span>기본 사례 확인 순서 / 가상 체험</span><button id="closeGuide" autofocus>닫고 체험하기</button></div><h2 id="guideTitle">'+guide.title+'</h2><ol>'+guide.steps.map(([title,detail])=>'<li><strong>'+title+'</strong><p>'+detail+'</p></li>').join('')+'</ol><aside><strong>실제 Salesforce 연결 범위</strong><p>'+guide.scope+'</p></aside><div class="guide-links"><a href="https://github.com/jhheo51-arch/togo-hyundaiautoever/blob/master/salesforce/'+guide.doc+'" target="_blank" rel="noopener">실제 연동 검증 기록</a><a href="../?v=20261208-2">세 아이템 소개</a></div>';
   document.body.append(dialog);button.onclick=()=>dialog.showModal();dialog.querySelector('#closeGuide').onclick=()=>dialog.close();dialog.addEventListener('close',()=>button.focus({preventScroll:true}));
   if(new URLSearchParams(location.search).get('guide')==='1')dialog.showModal();
 })();

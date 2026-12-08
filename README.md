@@ -6,9 +6,9 @@
 
 | 아이템 | 공개 체험에서 판단할 것 | 실제 Salesforce 연결과 근거 |
 |---|---|---|
-| [1. MC 발송 사전 검증](https://jhheo51-arch.github.io/togo-hyundaiautoever/mc-review-20261208-v1/?guide=1) | 버전 번호만 수정하면 계속 보류되는지, 본문 재생성 후 통과하는지 | [실제 CRM 조회, 동의와 견적 변경 후 서버 승인 차단](salesforce/MC_README.md) |
-| [2. 시승 안내 명단 대조](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/?guide=1) | 고객별 수정안, 최신 예약 대조, 통과 후 예약 변경에 따른 이전 판정 거절 | [표준 Contact, 실제 REST 수신, 실패 후 재전송과 중복 방지](salesforce/TD_INBOUND.md) |
-| [3. 법인별 변경 영향 검사](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/?guide=1) | 일본 변경이 인도네시아를 바꾸면 전체 보류, 수정 후 재검사와 최초 근거 보존 | [Apex 규칙 실행, 실제 레코드 대조와 오래된 판정 확정 차단](salesforce/CI_README.md) |
+| [1. MC 발송 사전 검증](https://jhheo51-arch.github.io/togo-hyundaiautoever/mc-review-20261208-v1/?guide=1&v=20261208-2) | 버전 번호만 수정하면 계속 보류되는지, 본문 재생성 후 통과하는지 | [실제 CRM 조회, 동의와 견적 변경 후 서버 승인 차단](salesforce/MC_README.md) |
+| [2. 시승 안내 명단 대조](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/?guide=1&v=20261208-2) | 고객별 수정안, 최신 예약 대조, 통과 후 예약 변경에 따른 이전 판정 거절 | [표준 Contact, 실제 REST 수신, 실패 후 재전송과 중복 방지](salesforce/TD_INBOUND.md) |
+| [3. 법인별 변경 영향 검사](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/?guide=1&v=20261208-2) | 일본 변경이 인도네시아를 바꾸면 전체 보류, 수정 후 재검사와 최초 근거 보존 | [Apex 규칙 실행, 실제 레코드 대조와 오래된 판정 확정 차단](salesforce/CI_README.md) |
 
 세 연결판 모두 구현되어 있습니다. 화면은 **Visualforce와 HTML/CSS/JavaScript**, 서버 검사와 저장은 **Apex와 Salesforce 객체**로 구성했습니다. LWC 구현은 아닙니다. Salesforce 연결판 상단에서도 세 아이템을 이동할 수 있습니다. 외부 방문자에게 개발 조직 로그인 권한을 제공하지 않으며, 소스와 검증 기록을 공개합니다.
 
