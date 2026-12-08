@@ -1,28 +1,22 @@
-# Salesforce CRM 운영에서 잘못된 통과를 막는 세 가지 실습
+# Salesforce CRM에서 잘못된 통과를 막는 운영 검증
 
-현대오토에버의 **Salesforce 기반 CRM 시스템 개발 및 운영** 직무를 준비하며 만든 개인 포트폴리오입니다. 고객 정보가 늦게 들어오거나, 예약이 중복 수신되거나, 한 법인의 규칙 변경이 다른 법인에 영향을 주면 운영자는 **무엇을 보류하고 어떤 근거로 다시 통과시킬지** 판단해야 합니다. 저는 이 판단을 화면에 보여주는 데서 그치지 않고, Salesforce 서버에서 다시 검사하고 당시 이력을 남기는 흐름으로 구현했습니다.
+**견적은 3판인데 발송할 이메일은 2판이라면?** 화면의 통과 표시를 믿고 발송하지 않도록, Salesforce 서버가 최신 데이터를 다시 검사하고 보류 근거를 남기게 만들었습니다. 같은 원칙을 시승 명단과 해외법인 규칙 변경에도 적용했습니다.
 
-현대오토에버가 공개한 [CRM 서비스 소개](https://www.hyundai-autoever.com/kor/business-area/dx-solutions/crm/contents.do?cntnSeq=442)의 디지털 마케팅, 시승을 포함한 판매 프로세스, 온라인과 오프라인 데이터 연계를 문제 선택의 출발점으로 삼았습니다. 아래 사례와 화면은 **현대오토에버의 실제 내부 시스템이나 운영 규칙이 아닌 개인 실습**입니다. [지원 직무 공고](https://www.bzpp.co.kr/biz/businessDetailView/BR261008A00357)
+**[3가지 화면 직접 체험](https://jhheo51-arch.github.io/togo-hyundaiautoever/)**　|　**[실제 Salesforce 시연 캡처 10장](https://jhheo51-arch.github.io/togo-hyundaiautoever/salesforce-demo-20261208-v1/)**　|　**[Visualforce와 Apex 소스](salesforce/force-app/main/default/)**
 
-## 먼저 볼 것
+> 공개 체험은 가상 데이터로 동작하며 Salesforce에 접속하지 않습니다. 시연 캡처는 Developer Edition에서 실행한 정지 이미지입니다. 체험과 캡처는 로그인 없이 열립니다.
 
-| 보고 싶은 것 | 링크 | 무엇을 확인할 수 있나 |
+## 운영 판단 3가지
+
+| 아이템 | 잘못 통과할 뻔한 상황과 조치 | 체험 / 구현 근거 |
 |---|---|---|
-| **실제 Salesforce 실행 장면** | [보류부터 수정, 통과까지 시연 캡처](https://jhheo51-arch.github.io/togo-hyundaiautoever/salesforce-demo-20261208-v1/) | Developer Edition에서 직접 실행한 10장의 화면을 아이템과 단계별로 선택합니다. **로그인 불필요** |
-| **직접 눌러보는 화면** | [세 가지 공개 미리보기](https://jhheo51-arch.github.io/togo-hyundaiautoever/) | 가상 데이터를 브라우저에서 조작합니다. **로그인 불필요** |
-| **구현과 검증 근거** | [Salesforce 소스](salesforce/force-app/main/default/), [공개 화면 자동 검사](.github/workflows/data-recovery-review.yml) | Visualforce 페이지와 Apex 소스, 공개 화면의 Node 검사를 확인합니다. Apex 검사는 아래에서 별도로 설명합니다. |
+| **1. MC 발송 사전 검증** | 이메일에 2판 옵션이 남았습니다. 번호만 3판으로 고쳐도 보류하고, 본문을 다시 만든 뒤 재검사합니다. | [화면](https://jhheo51-arch.github.io/togo-hyundaiautoever/mc-review-20261208-v1/) / [서버 검증](salesforce/MC_README.md) |
+| **2. 시승 안내 명단 대조** | 이전 예약이 CRM에 남아 있습니다. 중복 수신을 걸러내고 현재 예약만 확정합니다. | [화면](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/) / [수신 검증](salesforce/TD_INBOUND.md) |
+| **3. 법인별 변경 영향 검사** | 일본 규칙 변경이 인도네시아 일정까지 바꿉니다. 영향을 보류하고 규칙 수정 후 재검사합니다. | [화면](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/) / [서버 검증](salesforce/CI_README.md) |
 
-공개 미리보기는 Salesforce에 접속하지 않는 체험판입니다. 시연 캡처는 실제 Salesforce 연결판을 실행한 **정지 이미지**입니다. Developer Edition의 원본 화면은 로그인한 사용자만 조작할 수 있습니다.
+세 화면은 **보류 사유, 다음 조치, 재검사 결과와 최초 보류 이력**을 보여줍니다. 입력이 바뀌면 이전 통과 상태는 서버에서 다시 유효성을 확인합니다.
 
-## 제가 해결한 세 가지 운영 판단
-
-| 아이템과 사용자 | 보류 판단 | 바로 확인 |
-|---|---|---|
-| **1. MC 발송 사전 검증** / 마케팅 운영자 | CRM 견적은 3판인데 이메일은 2판 옵션입니다. 번호만 고쳐도 본문이 틀리면 보류합니다. | [직접 체험](https://jhheo51-arch.github.io/togo-hyundaiautoever/mc-review-20261208-v1/) / [실제 시연](salesforce-demo-20261208-v1/) / [서버 검증](salesforce/MC_README.md) |
-| **2. 시승 안내 명단 대조** / 현지 CRM 운영자 | 고객 A의 현재 예약은 맞지만 이전 예약 R1이 CRM에 남아 안내를 보류합니다. | [직접 체험](https://jhheo51-arch.github.io/togo-hyundaiautoever/test-drive-review/) / [실제 시연](salesforce-demo-20261208-v1/) / [수신 검증](salesforce/TD_INBOUND.md) |
-| **3. 법인별 변경 영향 검사** / CRM 개발자 | 일본 규칙 변경이 인도네시아의 예정 없는 일정까지 바꾸어 전체를 보류합니다. | [직접 체험](https://jhheo51-arch.github.io/togo-hyundaiautoever/change-impact-review/) / [실제 시연](salesforce-demo-20261208-v1/) / [서버 검증](salesforce/CI_README.md) |
-
-1번은 MC 입력과 이메일 본문을 다시 만들고 재검증합니다. 2번은 이전 예약을 제외하고 전체 명단을 재검사해 확정합니다. 3번은 수정 규칙을 같은 입력에 재실행하고 모든 법인의 변경과 독립 원본을 검사합니다. 세 아이템 모두 **최초 보류 이력을 남기며**, 입력이 바뀐 뒤에는 과거 통과를 그대로 승인하거나 확정하지 못하게 했습니다.
+현대오토에버의 [Salesforce 기반 CRM 시스템 개발 및 운영 직무](https://www.bzpp.co.kr/biz/businessDetailView/BR261008A00357)를 준비하며, 공식 [CRM 서비스 소개](https://www.hyundai-autoever.com/kor/business-area/dx-solutions/crm/contents.do?cntnSeq=442)의 디지털 마케팅과 시승 프로세스, 온라인과 오프라인 데이터 연계에서 문제를 골랐습니다. **이 저장소는 개인 실습이며 현대오토에버의 내부 시스템이나 운영 규칙을 재현한 것이 아닙니다.**
 
 ## 실제로 구현한 범위
 
